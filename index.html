@@ -123,7 +123,9 @@ function weekView(now){
     const today=!over(now)&&wd===now.getDay();
     // обе недели одним списком, по порядку пар, чётная выше нечётной
     const list=[...(data.groups[group][wd]||[])].sort((a,b)=>a.pair-b.pair||a.week.localeCompare(b.week));
-    h+=`<section><h2 class="${today?'today':''}">${DAYS[wd]}</h2>${card(list)}</section>`;
+    // пары другой чётности приглушены
+    const other=l=>!over(now)&&l.week!=='both'&&l.week!==parityOf(base)?'done':'';
+    h+=`<section><h2 class="${today?'today':''}">${DAYS[wd]}</h2>${card(list,other)}</section>`;
   }
   return h+'</div>';
 }
