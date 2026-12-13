@@ -89,6 +89,21 @@ nav svg .tassel{transform-origin:22px 9px}
 main{position:relative;z-index:1}nav{z-index:2}
 #hap{position:fixed;top:-99px;left:0;opacity:0;pointer-events:none}
 nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* живой фон карточки идущей пары */
+:root{--fx1:rgba(255,255,255,.4);--fx2:rgba(0,45,180,.4);--fx3:rgba(130,210,255,.55);--glare:rgba(255,255,255,.32)}
+@media(prefers-color-scheme:dark){:root{--fx1:rgba(120,215,255,.4);--fx2:rgba(70,60,200,.55);--fx3:rgba(255,255,255,.18);--glare:rgba(255,255,255,.2)}}
+.status.live{position:relative;overflow:hidden;isolation:isolate}
+.status.live>:not(.fx){position:relative;z-index:1}
+.fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.fx i{position:absolute;border-radius:50%;filter:blur(20px);will-change:transform;animation:fxd var(--t) ease-in-out infinite alternate}
+.fx i:nth-child(1){width:150px;height:150px;left:-40px;top:-60px;background:var(--fx1);--t:11s;--x:90px;--y:40px}
+.fx i:nth-child(2){width:140px;height:140px;right:-30px;bottom:-60px;background:var(--fx2);--t:13s;--x:-80px;--y:-35px}
+.fx i:nth-child(3){width:110px;height:110px;left:42%;top:25%;background:var(--fx3);--t:9s;--x:-50px;--y:35px}
+@keyframes fxd{to{transform:translate(var(--x),var(--y))}}
+.fx em{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,var(--glare),transparent);transform:translateX(-160%) skewX(-18deg);will-change:transform;animation:glare 7s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes glare{0%{transform:translateX(-160%) skewX(-18deg)}32%,100%{transform:translateX(340%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){.fx i,.fx em{animation:none}.fx em{display:none}}
 </style>
 </head>
 <body>
@@ -140,18 +155,21 @@ const seg=(key,items,on)=>`<div class="seg" style="--n:${items.length};--i:${ite
 const head=(sub,title)=>`<div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group);
 const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
 
+// фазу считаем от часов, чтобы перерисовка раз в 15 с не сбрасывала анимацию
+const fx=()=>{const n=Date.now()/1000,d=T=>`animation-delay:-${(n%(2*T)).toFixed(2)}s`;
+  return `<div class="fx"><i style="${d(11)}"></i><i style="${d(13)}"></i><i style="${d(9)}"></i><em style="animation-delay:-${(n%7).toFixed(2)}s"></em></div>`};
 function todayView(now){
   if(over(now))return head(dateText(now),'Сегодня')+expired;
   const ses=inSession(now),list=dayList(now),m=now.getHours()*60+now.getMinutes();
   let h=head(`${dateText(now)} · ${weekNo(now)}-я неделя · ${dayLabel(now)}`,DAYS[now.getDay()]);
   const cur=list.find(l=>m>=mins(data.times[l.pair-1][0])&&m<mins(data.times[l.pair-1][1]));
   const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
-  const box=(a,b)=>`<div class="status"><span>${a}</span><b>${b}</b></div>`;
+  const box=(a,b,live)=>`<div class="status${live?' live':''}">${live?fx():''}<span>${a}</span><b>${b}</b></div>`;
   const nd=nextStudyDay(now);
   const bar=()=>{const a=mins(data.times[cur.pair-1][0]),b=mins(data.times[cur.pair-1][1]),t=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
     const cls=grown?'':'grow';grown=true;
     return `<div class="progress"><i class="${cls}" style="width:${((t-a)/(b-a)*100).toFixed(1)}%"></i></div>`};
-  if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar());
+  if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar(),true);
   else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
   else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'',true);
