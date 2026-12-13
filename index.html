@@ -42,6 +42,7 @@ h2.today{color:var(--blue)}
 .wk.even{background:#5856d6}.wk.odd{background:#c96a00}
 .info:has(.wk.even){border-color:#5856d6}.info:has(.wk.odd){border-color:#c96a00}
 body{overflow-x:hidden}main{min-height:100vh;touch-action:pan-y}
+.wk.exam{background:var(--red)}.wk.dif{background:#c96a00}.wk.test{background:var(--blue)}
 .now .info{border-color:var(--red)}
 .now .time{color:var(--red)}
 .done{opacity:.45}
@@ -59,6 +60,7 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
 <nav>
 <button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сегодня</button>
 <button data-tab="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Неделя</button>
+<button data-tab="session"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.5 8.5 2.5 12 0v-5.5M22 9v6"/></svg>Сессия</button>
 </nav>
 <script>
 const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
@@ -78,14 +80,20 @@ const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dateText=d=>d.getDate()+' '+MONTHS[d.getMonth()];
 const dur=m=>m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';
 const over=d=>num(d)>iso(data.end);
+const session=()=>(data.session||{})[group]||[];
+// с первого по последний день сессии обычных пар нет
+const inSession=d=>{const l=session();return !!l.length&&num(d)>=iso(l[0].date)&&num(d)<=iso(l[l.length-1].date)};
+const exam=e=>({...e,type:'',kind:KIND[e.type]});
+const dayList=d=>inSession(d)?session().filter(e=>iso(e.date)===num(d)).map(exam):lessons(d.getDay(),parityOf(d));
+const dayLabel=d=>inSession(d)?'сессия':PNAME[parityOf(d)];
 function nextStudyDay(from){
-  for(let i=1;i<=14;i++){const d=addDays(from,i);if(over(d))return null;if(lessons(d.getDay(),parityOf(d)).length)return d}
+  for(let i=1;i<=14;i++){const d=addDays(from,i);if(over(d))return null;if(dayList(d).length)return d}
   return null;
 }
 function row(l,state){
   const [a,b]=data.times[l.pair-1];
   return `<div class="row ${state||''}"><div class="time">${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
-  <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
+  <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 const card=(list,state)=>`<div class="card">${list.length?list.map(l=>row(l,state&&state(l))).join(''):'<div class="empty">Пар нет</div>'}</div>`;
 const seg=(key,items,on)=>`<div class="seg">${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
@@ -94,17 +102,17 @@ const expired='<div class="card" style="margin-top:12px"><div class="empty">Ра
 
 function todayView(now){
   if(over(now))return head(dateText(now),'Сегодня')+expired;
-  const p=parityOf(now),list=lessons(now.getDay(),p),m=now.getHours()*60+now.getMinutes();
-  let h=head(`${dateText(now)} · ${weekNo(now)}-я неделя · ${PNAME[p]}`,DAYS[now.getDay()]);
+  const ses=inSession(now),list=dayList(now),m=now.getHours()*60+now.getMinutes();
+  let h=head(`${dateText(now)} · ${weekNo(now)}-я неделя · ${dayLabel(now)}`,DAYS[now.getDay()]);
   const cur=list.find(l=>m>=mins(data.times[l.pair-1][0])&&m<mins(data.times[l.pair-1][1]));
   const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
   const box=(a,b)=>`<div class="status"><span>${a}</span><b>${b}</b></div>`;
   const nd=nextStudyDay(now);
-  if(cur)h+=box('Идёт: '+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m));
-  else if(nxt)h+=box('Следующая: '+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
-  else h+=box(list.length?'Пары на сегодня закончились':'Сегодня пар нет',nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
+  if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m));
+  else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
+  else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'');
-  else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${PNAME[parityOf(nd)]}</small></h2>`+card(lessons(nd.getDay(),parityOf(nd)));
+  else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${dayLabel(nd)}</small></h2>`+card(dayList(nd));
   return h;
 }
 function weekView(now){
@@ -119,17 +127,37 @@ function weekView(now){
   }
   return h+'</div>';
 }
+const KIND={'ЭКЗАМЕН':['Экзамен','exam'],'ДИФЗАЧЕТ':['Дифзачёт','dif'],'ЗАЧЕТ':['Зачёт','test']};
+const plural=n=>n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'дня':'дней';
+const until=n=>n===0?'сегодня':n===1?'завтра':`через ${n} ${plural(n)}`;
+function sessionView(now){
+  const list=(data.session||{})[group]||[],today=num(now),m=now.getHours()*60+now.getMinutes();
+  const passed=e=>iso(e.date)<today||(iso(e.date)===today&&m>=mins(data.times[e.pair-1][1]));
+  const next=list.find(e=>!passed(e));
+  let h=head('Зима 2026–2027','Сессия');
+  if(!list.length)return h+'<div class="card" style="margin-top:12px"><div class="empty">Расписания сессии нет</div></div>';
+  h+=next?`<div class="status"><span>Ближайшее: ${KIND[next.type][0].toLowerCase()} · ${next.subject}</span><b>${until(iso(next.date)-today).replace(/^./,c=>c.toUpperCase())}</b></div>`
+    :'<div class="status"><b>Сессия позади</b></div>';
+  for(const date of [...new Set(list.map(e=>e.date))]){
+    const [y,mo,d]=date.split('-'),day=new Date(+y,mo-1,+d),left=iso(date)-today;
+    h+=`<h2>${DAYS[day.getDay()]} <small>${dateText(day)}${left>=0?' · '+until(left):''}</small></h2><div class="card">`+
+      list.filter(e=>e.date===date).map(e=>row(exam(e),passed(e)?'done':'')).join('')+'</div>';
+  }
+  return h;
+}
+const TABS=['today','week','session'],VIEWS={today:todayView,week:weekView,session:sessionView};
 function render(){
   if(!data)return;
   if(!data.groups[group])group=Object.keys(data.groups)[0];
   document.body.className=tab;
-  app.innerHTML=(tab==='today'?todayView:weekView)(new Date());
+  app.innerHTML=VIEWS[tab](new Date());
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
 }
 function show(next){
   if(!data||next===tab)return;
+  const dir=TABS.indexOf(next)>TABS.indexOf(tab)?1:-1;
   tab=next;render();scrollTo(0,0);
-  app.animate([{transform:`translateX(${next==='week'?40:-40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
+  app.animate([{transform:`translateX(${dir*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -143,7 +171,7 @@ document.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches
 document.addEventListener('touchend',e=>{
   if(!touch)return;
   const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))show(dx<0?'week':'today');
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){const t=TABS[TABS.indexOf(tab)+(dx<0?1:-1)];if(t)show(t)}
 },{passive:true});
 const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render()});
 load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
