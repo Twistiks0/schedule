@@ -60,14 +60,36 @@ nav button[aria-pressed=true]{color:var(--blue)}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 @media(min-width:900px){.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
 .grid .row{flex-direction:column;gap:6px}.grid .time{width:auto;display:flex;gap:6px;align-items:baseline}.grid .time small{margin:0}.grid .time i::before{content:"– "}.grid .row+.row::before{left:14px}.grid h2{font-size:17px}}
+nav svg{overflow:visible}nav svg *{transform-box:view-box;transform-origin:12px 12px}
+nav svg .dot{stroke-width:2.6}
+.play .all{animation:pop .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes pop{0%{transform:scale(1)}25%{transform:scale(.72)}55%{transform:scale(1.18)}78%{transform:scale(.95)}100%{transform:scale(1)}}
+/* часы: стрелки прокручиваются */
+.play .min{animation:turn .9s cubic-bezier(.45,0,.2,1)}
+.play .hour{animation:turn .9s cubic-bezier(.6,0,.3,1.25)}
+@keyframes turn{from{transform:rotate(-360deg)}to{transform:rotate(0)}}
+/* календарь: кольца подпрыгивают, дни появляются по очереди */
+.play .rings{animation:rings .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes rings{30%{transform:translateY(-3px)}55%{transform:translateY(1.2px)}75%{transform:translateY(-.6px)}}
+nav svg .d1{transform-origin:8px 15.5px}nav svg .d2{transform-origin:12px 15.5px}nav svg .d3{transform-origin:16px 15.5px}
+.play .dot{animation:dot .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.play .d1{animation-delay:.15s}.play .d2{animation-delay:.27s}.play .d3{animation-delay:.39s}
+@keyframes dot{from{transform:scale(0);opacity:0}}
+/* шапочка: подлетает, кисточка качается */
+.play .top{animation:toss .85s cubic-bezier(.35,.6,.4,1)}
+@keyframes toss{30%{transform:translateY(-6px) rotate(-14deg)}55%{transform:translateY(1px) rotate(5deg)}75%{transform:translateY(-1px) rotate(-2deg)}}
+nav svg .tassel{transform-origin:22px 9px}
+.play .tassel{animation:swing 1.1s ease-out}
+@keyframes swing{20%{transform:rotate(38deg)}45%{transform:rotate(-24deg)}68%{transform:rotate(12deg)}85%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){nav svg *{animation:none!important}}
 </style>
 </head>
 <body>
 <main id="app"><div class="empty">Загрузка…</div></main>
 <nav>
-<button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сегодня</button>
-<button data-tab="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Неделя</button>
-<button data-tab="session"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.5 8.5 2.5 12 0v-5.5M22 9v6"/></svg>Сессия</button>
+<button data-tab="today"><svg viewBox="0 0 24 24"><g class="all"><circle class="face" cx="12" cy="12" r="9"/><path class="min" d="M12 12V7"/><path class="hour" d="M12 12l3 2"/></g></svg>Сегодня</button>
+<button data-tab="week"><svg viewBox="0 0 24 24"><g class="all"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path class="rings" d="M8 3v4M16 3v4"/><path class="dot d1" d="M8 15.5h.01"/><path class="dot d2" d="M12 15.5h.01"/><path class="dot d3" d="M16 15.5h.01"/></g></svg>Неделя</button>
+<button data-tab="session"><svg viewBox="0 0 24 24"><g class="all"><path class="base" d="M6 11.5V17c3.5 2.5 8.5 2.5 12 0v-5.5"/><g class="top"><path d="M2 9l10-5 10 5-10 5z"/><path class="tassel" d="M22 9v6"/></g></g></svg>Сессия</button>
 </nav>
 <script>
 const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
@@ -165,16 +187,22 @@ function render(){
   app.innerHTML=VIEWS[tab](new Date());
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
 }
+// анимация значка вкладки
+function play(name){
+  const b=document.querySelector(`nav [data-tab="${name}"]`);
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('play'));
+  b.getBoundingClientRect();b.classList.add('play');
+}
 function show(next){
   if(!data||next===tab)return;
   const dir=TABS.indexOf(next)>TABS.indexOf(tab)?1:-1;
-  tab=next;grown=false;render();scrollTo(0,0);
+  tab=next;grown=false;render();play(next);scrollTo(0,0);
   if(!calm())app.animate([{transform:`translateX(${dir*55}%)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.tab)return show(d.tab);
+  if(d.tab)return d.tab===tab?play(tab):show(d.tab);
   if(d.group){
     const from=Object.keys(data.groups).indexOf(group);
     group=d.group;try{localStorage.setItem('group',group)}catch(e){}
