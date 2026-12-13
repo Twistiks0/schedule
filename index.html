@@ -158,6 +158,7 @@ const expired='<div class="card" style="margin-top:12px"><div class="empty">Ра
 // фазу считаем от часов, чтобы перерисовка раз в 15 с не сбрасывала анимацию
 const fx=()=>{const n=Date.now()/1000,d=T=>`animation-delay:-${(n%(2*T)).toFixed(2)}s`;
   return `<div class="fx"><i style="${d(11)}"></i><i style="${d(13)}"></i><i style="${d(9)}"></i><em style="animation-delay:-${(n%7).toFixed(2)}s"></em></div>`};
+const DEMO=/[?&]demo(&|=|$)/.test(location.search);
 function todayView(now){
   if(over(now))return head(dateText(now),'Сегодня')+expired;
   const ses=inSession(now),list=dayList(now),m=now.getHours()*60+now.getMinutes();
@@ -169,7 +170,8 @@ function todayView(now){
   const bar=()=>{const a=mins(data.times[cur.pair-1][0]),b=mins(data.times[cur.pair-1][1]),t=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
     const cls=grown?'':'grow';grown=true;
     return `<div class="progress"><i class="${cls}" style="width:${((t-a)/(b-a)*100).toFixed(1)}%"></i></div>`};
-  if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar(),true);
+  if(DEMO)h+=box('Идёт: демо','До конца 42 мин<div class="progress"><i style="width:55%"></i></div>',true);
+  else if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar(),true);
   else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
   else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'',true);
