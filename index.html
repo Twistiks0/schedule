@@ -46,7 +46,7 @@ body{overflow-x:hidden}main{min-height:100vh;touch-action:pan-y}
 .wk.exam{background:var(--red)}.wk.dif{background:#c96a00}.wk.test{background:var(--blue)}
 .time small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:2px;white-space:nowrap}
 .progress{height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:10px}
-.progress i{display:block;height:100%;border-radius:3px;background:#fff;transform-origin:left}.progress i.grow{animation:grow .7s cubic-bezier(.2,.8,.2,1)}
+.progress i{display:block;height:100%;border-radius:3px;background:#fff;transform-origin:left}.progress i.grow{animation:grow .7s cubic-bezier(.32,.72,0,1)}
 @keyframes grow{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.progress i.grow{animation:none}}
 .now .info{border-color:var(--red)}
@@ -60,7 +60,9 @@ nav button[aria-pressed=true]{color:var(--blue)}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 @media(min-width:900px){.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
 .grid .row{flex-direction:column;gap:6px}.grid .time{width:auto;display:flex;gap:6px;align-items:baseline}.grid .time small{margin:0}.grid .time i::before{content:"– "}.grid .row+.row::before{left:14px}.grid h2{font-size:17px}}
-nav svg{overflow:visible}nav svg *{transform-box:view-box;transform-origin:12px 12px}
+nav svg{overflow:visible;transition:transform .35s cubic-bezier(.32,.72,0,1)}nav button:active svg{transform:scale(.86);transition-duration:.08s}
+.seg button{transition:opacity .35s}.seg button:active{opacity:.45;transition-duration:.05s}
+@media(prefers-reduced-motion:reduce){nav svg,.seg button{transition:none}}nav svg *{transform-box:view-box;transform-origin:12px 12px}
 nav svg .dot{stroke-width:2.6}
 .play .all{animation:pop .6s cubic-bezier(.3,.7,.4,1)}
 @keyframes pop{0%{transform:scale(1)}25%{transform:scale(.72)}55%{transform:scale(1.18)}78%{transform:scale(.95)}100%{transform:scale(1)}}
@@ -202,11 +204,17 @@ function play(name){
   document.querySelectorAll('nav button').forEach(x=>x.classList.remove('play'));
   b.getBoundingClientRect();b.classList.add('play');
 }
+const IOS='cubic-bezier(.32,.72,0,1)';
+// карточки выезжают друг за другом; только при входе, при смене группы и первой загрузке, не при обычном обновлении
+function enter(){
+  if(calm())return;
+  [...app.querySelectorAll('.status,h2,.card')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:480,delay:Math.min(i,9)*45,easing:IOS,fill:'backwards'}));
+}
 function show(next,skip){
   if(!data||next===tab)return;
   const dir=TABS.indexOf(next)>TABS.indexOf(tab)?1:-1;
   tab=next;grown=false;render();play(next);scrollTo(0,0);
-  if(!skip&&!calm())app.animate([{transform:`translateX(${dir*55}%)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(!skip&&!calm())app.animate([{transform:`translateX(${dir*30}%)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -216,7 +224,7 @@ document.addEventListener('click',e=>{
   if(d.group){
     const from=Object.keys(data.groups).indexOf(group);
     group=d.group;try{localStorage.setItem('group',group)}catch(e){}
-    render();
+    render();enter();
     const to=Object.keys(data.groups).indexOf(group);
     if(!calm())document.querySelector('.pill').animate([{transform:`translateX(${from*100}%)`},{transform:`translateX(${to*100}%)`}],{duration:380,easing:'cubic-bezier(.3,1.25,.4,1)'});
     return;
@@ -230,9 +238,9 @@ let touch=null;
 const buzz=()=>{try{if(navigator.vibrate)return navigator.vibrate(10);document.querySelector('#hap').click()}catch(e){}};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settle=()=>{const from=app.style.transform;app.style.transform=app.style.opacity='';
-  if(from&&!calm())app.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(from&&!calm())app.animate([{transform:from},{transform:'none'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});
   if(ghost){const {el,side}=ghost,f=el.style.transform;ghost=null;
-    if(calm())el.remove();else el.animate([{transform:f},{transform:`translateX(${side*innerWidth}px)`}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>el.remove()}};
+    if(calm())el.remove();else el.animate([{transform:f},{transform:`translateX(${side*innerWidth}px)`}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>el.remove()}};
 // соседняя страница едет рядом при свайпе
 let ghost=null;
 const dropGhost=()=>{if(ghost)ghost.el.remove();ghost=null};
@@ -272,7 +280,7 @@ function release(){
   buzz();
   if(!ghost||calm()){app.style.transform='';dropGhost();return show(next,true)}
   const W=innerWidth,s=dx<0?-1:1,g=ghost.el,gf=g.style.transform,from=app.style.transform||'none';
-  const o={duration:240,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'};
+  const o={duration:300,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'};
   app.animate([{transform:from},{transform:`translateX(${s*W}px)`}],o);
   g.animate([{transform:gf},{transform:'none'}],o).onfinish=()=>{
     app.getAnimations().forEach(a=>a.cancel());app.style.transform='';dropGhost();show(next,true)};
@@ -307,14 +315,14 @@ document.addEventListener('touchcancel',()=>{touch=null;settle()},{passive:true}
       if(pl&&!calm())pl.animate([{transform:`translateX(${pos*100}%)`},{transform:`translateX(${i*100}%)`}],{duration:380,easing:EASE})};
     if(keys[i]!==group){
       group=keys[i];try{localStorage.setItem('group',group)}catch(_){}
-      render();anim();
+      render();enter();anim();
     }else{sg.querySelector('.pill').style.transform='';anim()}
   };
   document.addEventListener('pointerup',end);
   document.addEventListener('pointercancel',end);
   document.addEventListener('click',e=>{if(Date.now()-lastDrag<300&&e.target.closest('.seg')){e.stopPropagation();e.preventDefault()}},true);
 })();
-const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render()});
+const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render();if(!enter.done){enter.done=1;enter()}});
 load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
 setInterval(render,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){grown=false;load().catch(render)}});
