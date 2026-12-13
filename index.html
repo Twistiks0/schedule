@@ -41,6 +41,11 @@ h2.today{color:var(--blue)}
 .wk{display:inline-block;font-size:12px;font-weight:600;color:#fff;border-radius:5px;padding:0 6px;margin-right:6px}
 .wk.even{background:#5856d6}.wk.odd{background:#c96a00}
 .info:has(.wk.even){border-color:#5856d6}.info:has(.wk.odd){border-color:#c96a00}
+.back{display:block;width:100%;border:0;background:none;color:var(--blue);font:inherit;padding:8px;margin-bottom:4px;cursor:pointer}
+body.today{overflow-x:hidden}body.today main{min-height:100vh;touch-action:pan-y}
+.arrows{display:none;justify-content:space-between;margin-top:14px}
+.arrows button{border:0;background:var(--card);color:var(--blue);font:inherit;font-size:15px;padding:8px 14px;border-radius:9px;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.arrows{display:flex}}
 .now .info{border-color:var(--red)}
 .now .time{color:var(--red)}
 .done{opacity:.45}
@@ -62,7 +67,7 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
 <script>
 const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-let data,tab='today',group='ИТ2-23';
+let data,tab='today',offset=0,group='ИТ2-23';
 try{group=localStorage.getItem('group')||group}catch(e){}
 
 const dayNum=(y,m,d)=>Date.UTC(y,m,d)/864e5;
@@ -91,6 +96,20 @@ const seg=(key,items,on)=>`<div class="seg">${items.map(([v,t])=>`<button data-$
 const head=(sub,title)=>`<div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group);
 const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
 
+// другой день, пролистанный свайпом
+function dayView(now){
+  const d=addDays(now,offset),p=parityOf(d),rel={'-1':'Вчера · ','1':'Завтра · '}[offset]||'';
+  return head(`${rel}${dateText(d)} · ${weekNo(d)}-я неделя · ${PNAME[p]}`,DAYS[d.getDay()])+
+    '<button class="back" data-back="1">Вернуться к сегодня</button>'+card(lessons(d.getDay(),p))+arrows;
+}
+const arrows='<div class="arrows"><button data-step="-1">‹ Назад</button><button data-step="1">Вперёд ›</button></div>';
+function move(step){
+  if(!data||tab!=='today')return;
+  const t=num(addDays(new Date(),offset+step));
+  if(t<iso(data.start)||t>iso(data.end))return;
+  offset+=step;render();
+  app.animate([{transform:`translateX(${step*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
+}
 function todayView(now){
   if(over(now))return head(dateText(now),'Сегодня')+expired;
   const p=parityOf(now),list=lessons(now.getDay(),p),m=now.getHours()*60+now.getMinutes();
@@ -104,7 +123,7 @@ function todayView(now){
   else h+=box(list.length?'Пары на сегодня закончились':'Сегодня пар нет',nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'');
   else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${PNAME[parityOf(nd)]}</small></h2>`+card(lessons(nd.getDay(),parityOf(nd)));
-  return h;
+  return h+arrows;
 }
 function weekView(now){
   // в выходные ориентируемся на следующую неделю
@@ -122,20 +141,30 @@ function render(){
   if(!data)return;
   if(!data.groups[group])group=Object.keys(data.groups)[0];
   document.body.className=tab;
-  app.innerHTML=(tab==='today'?todayView:weekView)(new Date());
+  app.innerHTML=(tab==='week'?weekView:offset?dayView:todayView)(new Date());
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.tab){tab=d.tab;scrollTo(0,0)}
+  if(d.tab){tab=d.tab;offset=0;scrollTo(0,0)}
   if(d.group){group=d.group;try{localStorage.setItem('group',group)}catch(e){}}
+  if(d.back)offset=0;
+  if(d.step)return move(+d.step);
   render();
 });
+let touch=null;
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!touch)return;
+  const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))move(dx<0?1:-1);
+},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
 const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render()});
 load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
 setInterval(render,15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(render)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){offset=0;load().catch(render)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
