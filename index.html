@@ -36,13 +36,12 @@ h2.today{color:var(--blue)}
 .row+.row::before{content:"";position:absolute;top:0;left:78px;right:0;height:1px;transform:scaleY(.5);background:var(--line)}
 .time{width:52px;flex:none;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
 .time i{display:block;font-style:normal;font-weight:400;color:var(--sub)}
-.info{min-width:0;flex:1;border-left:3px solid var(--line);padding-left:10px}
+.info{min-width:0;flex:1;border-left:3px solid var(--c,var(--line));padding-left:10px}
 .info .name{font-weight:600}
 .info .meta{font-size:14px;color:var(--sub);margin-top:3px}
 .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--blue);margin-right:6px}
 .wk{display:inline-block;font-size:12px;font-weight:600;color:#fff;border-radius:5px;padding:0 6px;margin-right:6px}
 .wk.even{background:#5856d6}.wk.odd{background:#c96a00}
-.info:has(.wk.even){border-color:#5856d6}.info:has(.wk.odd){border-color:#c96a00}
 body{overflow-x:hidden}main{min-height:100vh;touch-action:pan-y}
 .wk.exam{background:var(--red)}.wk.dif{background:#c96a00}.wk.test{background:var(--blue)}
 .time small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:2px;white-space:nowrap}
@@ -110,6 +109,7 @@ const iso=s=>{const [y,m,d]=s.split('-');return dayNum(+y,m-1,+d)};
 const weekNo=d=>Math.floor((num(d)-iso(data.start))/7)+1;
 const parityOf=d=>weekNo(d)%2?'odd':'even';
 const PNAME={even:'чётная',odd:'нечётная'};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 20+h%320};
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const lessons=(wd,p)=>(data.groups[group][wd]||[]).filter(l=>l.week==='both'||l.week===p);
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -128,7 +128,7 @@ function nextStudyDay(from){
 }
 function row(l,state){
   const [a,b]=data.times[l.pair-1];
-  return `<div class="row ${state||''}"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
+  return `<div class="row ${state||''}" style="--c:hsl(${hue(l.subject)} 65% 52%)"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
   <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 const card=(list,state)=>`<div class="card">${list.length?list.map(l=>row(l,state&&state(l))).join(''):'<div class="empty">Пар нет</div>'}</div>`;
