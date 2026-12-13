@@ -82,6 +82,7 @@ nav svg .tassel{transform-origin:22px 9px}
 .play .tassel{animation:swing 1.1s ease-out}
 @keyframes swing{20%{transform:rotate(38deg)}45%{transform:rotate(-24deg)}68%{transform:rotate(12deg)}85%{transform:rotate(-5deg)}}
 @media(prefers-reduced-motion:reduce){nav svg *{animation:none!important}}
+#ghost{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}#ghost.week main{max-width:1200px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .8s}
 main{position:relative;z-index:1}nav{z-index:2}
 #hap{position:fixed;top:-99px;left:0;opacity:0;pointer-events:none}
@@ -199,11 +200,11 @@ function play(name){
   document.querySelectorAll('nav button').forEach(x=>x.classList.remove('play'));
   b.getBoundingClientRect();b.classList.add('play');
 }
-function show(next){
+function show(next,skip){
   if(!data||next===tab)return;
   const dir=TABS.indexOf(next)>TABS.indexOf(tab)?1:-1;
   tab=next;grown=false;render();play(next);scrollTo(0,0);
-  if(!calm())app.animate([{transform:`translateX(${dir*55}%)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(!skip&&!calm())app.animate([{transform:`translateX(${dir*55}%)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -227,7 +228,26 @@ let touch=null;
 const buzz=()=>{try{if(navigator.vibrate)return navigator.vibrate(10);document.querySelector('#hap').click()}catch(e){}};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settle=()=>{const from=app.style.transform;app.style.transform=app.style.opacity='';
-  if(from&&!calm())app.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})};
+  if(from&&!calm())app.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(ghost){const {el,side}=ghost,f=el.style.transform;ghost=null;
+    if(calm())el.remove();else el.animate([{transform:f},{transform:`translateX(${side*innerWidth}px)`}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>el.remove()}};
+// соседняя страница едет рядом при свайпе
+let ghost=null;
+const dropGhost=()=>{if(ghost)ghost.el.remove();ghost=null};
+function ghostFor(next,move){
+  if(!next)return dropGhost();
+  if(!ghost||ghost.next!==next){
+    dropGhost();
+    const st=tab,sg=grown;tab=next;
+    const html=VIEWS[next](new Date());
+    tab=st;grown=sg;
+    const el=document.createElement('div');el.id='ghost';el.className=next;
+    el.innerHTML='<main>'+html+'</main>';
+    document.body.appendChild(el);ghost={el,next,side:1};
+  }
+  ghost.side=move<0?1:-1;
+  ghost.el.style.transform=`translateX(${ghost.side*innerWidth+move}px)`;
+}
 const neighbour=dx=>TABS[TABS.indexOf(tab)+(dx<0?1:-1)];
 document.addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),dx:0,axis:''}:null},{passive:true});
 document.addEventListener('touchmove',e=>{
@@ -239,7 +259,7 @@ document.addEventListener('touchmove',e=>{
   touch.dx=dx;
   const move=neighbour(dx)?dx:dx/4; // на крайней вкладке тянется туго
   app.style.transform=`translateX(${move}px)`;
-  app.style.opacity=1-Math.min(Math.abs(move)/innerWidth,.6);
+  ghostFor(neighbour(dx),move);
 },{passive:true});
 function release(){
   if(!touch)return;
@@ -247,8 +267,13 @@ function release(){
   if(axis!=='x')return;
   const next=neighbour(dx),far=Math.abs(dx)>innerWidth*.28,flick=Math.abs(dx)>50&&Date.now()-t<300;
   if(!next||!(far||flick))return settle();
-  app.style.transform=app.style.opacity='';
-  buzz();show(next);
+  buzz();
+  if(!ghost||calm()){app.style.transform='';dropGhost();return show(next,true)}
+  const W=innerWidth,s=dx<0?-1:1,g=ghost.el,gf=g.style.transform,from=app.style.transform||'none';
+  const o={duration:240,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'};
+  app.animate([{transform:from},{transform:`translateX(${s*W}px)`}],o);
+  g.animate([{transform:gf},{transform:'none'}],o).onfinish=()=>{
+    app.getAnimations().forEach(a=>a.cancel());app.style.transform='';dropGhost();show(next,true)};
 }
 document.addEventListener('touchend',release,{passive:true});
 document.addEventListener('touchcancel',()=>{touch=null;settle()},{passive:true});
