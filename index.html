@@ -83,10 +83,12 @@ nav svg .tassel{transform-origin:22px 9px}
 @keyframes swing{20%{transform:rotate(38deg)}45%{transform:rotate(-24deg)}68%{transform:rotate(12deg)}85%{transform:rotate(-5deg)}}
 @media(prefers-reduced-motion:reduce){nav svg *{animation:none!important}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;transition:opacity .8s}
+#hap{position:fixed;top:-99px;left:0;opacity:0;pointer-events:none}
 nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
+<label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <canvas id="snow"></canvas>
 <main id="app"><div class="empty">Загрузка…</div></main>
 <nav>
@@ -204,6 +206,7 @@ function show(next){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  buzz();
   const d=b.dataset;
   if(d.tab)return d.tab===tab?play(tab):show(d.tab);
   if(d.group){
@@ -219,6 +222,8 @@ document.addEventListener('click',e=>{
 // запрет зума щипком на айфоне
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 let touch=null;
+// хаптик: Android — vibrate, iOS 17.4+ — клик по скрытому switch
+const buzz=()=>{try{if(navigator.vibrate)return navigator.vibrate(10);document.querySelector('#hap').click()}catch(e){}};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settle=()=>{const from=app.style.transform;app.style.transform=app.style.opacity='';
   if(from&&!calm())app.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})};
@@ -242,7 +247,7 @@ function release(){
   const next=neighbour(dx),far=Math.abs(dx)>innerWidth*.28,flick=Math.abs(dx)>50&&Date.now()-t<300;
   if(!next||!(far||flick))return settle();
   app.style.transform=app.style.opacity='';
-  show(next);
+  buzz();show(next);
 }
 document.addEventListener('touchend',release,{passive:true});
 document.addEventListener('touchcancel',()=>{touch=null;settle()},{passive:true});
@@ -302,7 +307,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
   btn.addEventListener('pointerdown',()=>{
     fired=false;clear();
     timer=setTimeout(()=>{
-      fired=true;set(!on);
+      fired=true;set(!on);buzz();setTimeout(buzz,90);
       if(!calm())btn.animate([{transform:'scale(1)'},{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:300});
     },3000);
   });
