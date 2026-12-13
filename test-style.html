@@ -1,0 +1,85 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Расписание — тест</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F1EA;--ink:#1F1F1F;--c0:#FFC233;--c1:#C65D3B;--c2:#D1D1C9;--on0:#1F1F1F;--on1:#F4F1EA;--on2:#1F1F1F;--accent:#C65D3B}
+[data-theme=dark]{--paper:#191815;--ink:#EDE8DC;--c0:#D9A32C;--c1:#8F4029;--c2:#35342E;--on0:#191815;--on1:#F4F1EA;--on2:#EDE8DC;--accent:#E07A56}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");color:var(--ink);font:19px/1.15 'Cormorant Garamond',Georgia,serif;overflow-x:hidden;min-height:100vh}
+main{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 90px)}
+.mono,button,small{font:11px/1.5 Cousine,'Courier New',monospace;text-transform:uppercase;letter-spacing:.12em}
+button{background:none;border:0;color:inherit;cursor:pointer;padding:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.groups{display:flex;gap:16px;margin:12px 0 22px}.groups button,nav button{opacity:.45}.groups .on,nav .on{opacity:1;border-bottom:2px solid var(--accent)}
+header{position:relative;margin-top:14px}
+h1{font-weight:400;font-size:58px;line-height:.9}h1 em{display:block;padding-left:40px}
+header p{margin-top:12px}
+.stamp{position:absolute;right:0;top:-6px;width:86px;height:86px;border:1px solid;border-radius:50%;display:grid;place-items:center;transform:rotate(-12deg);opacity:.65;text-align:center}
+.stamp::before{content:"";position:absolute;inset:6px;border:1px dashed;border-radius:50%}
+.card{position:relative;background:var(--bg);color:var(--fg);border-radius:10px;padding:30px 20px 0;box-shadow:0 -2px 14px rgba(0,0,0,.18);margin-top:-12px;transform:rotate(var(--r))}
+.card::before{content:"";position:absolute;top:-1px;left:50%;width:84px;height:22px;margin-left:-42px;background:var(--paper);border-radius:0 0 50px 50px}
+.c0{--bg:var(--c0);--fg:var(--on0)}.c1{--bg:var(--c1);--fg:var(--on1)}.c2{--bg:var(--c2);--fg:var(--on2)}
+.card h2{font-weight:600;font-size:28px;line-height:1;margin:6px 0 10px}
+.card .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tear{border-top:2px dashed currentColor;margin:14px -20px 0;padding:10px 20px 24px;display:flex;justify-content:space-between;gap:10px}
+.off{filter:saturate(.35);opacity:.45}
+.now{outline:3px solid var(--ink);outline-offset:2px}
+.status{margin:26px 0 30px;font-style:italic;font-size:26px}
+h3{font-weight:400;font-style:italic;font-size:34px;margin:30px 0 16px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--paper);border-top:1px solid var(--c2);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px);z-index:2}
+</style></head><body><main id="app"></main>
+<nav><button data-tab="today">Сегодня</button><button data-tab="week">Неделя</button></nav>
+<script>
+const data={"start":"2026-08-31","end":"2027-01-31","times":[["08:30","09:50"],["10:00","11:20"],["11:30","12:50"],["13:00","14:20"],["14:30","15:50"]],"groups":{"ИТ2-23":{"1":[{"pair":1,"week":"odd","subject":"Технологии создания программных продуктов","type":"лек","teacher":"Лифшиц А.В.","room":"5.210"},{"pair":2,"week":"both","subject":"Методы и системы искусственного интеллекта","type":"лек","teacher":"Иванов Г.А.","room":"5.507"},{"pair":4,"week":"both","subject":"Методы и системы искусственного интеллекта","type":"пр+коп","teacher":"Туровник Б.А.","room":"5.214"},{"pair":5,"week":"even","subject":"Охрана труда и экология","type":"пр","teacher":"Иващенко","room":"5.403"}],"2":[{"pair":2,"week":"odd","subject":"Охрана труда и экология","type":"лек","teacher":"Иващенко","room":"5.511"},{"pair":3,"week":"even","subject":"Экономика отрасли","type":"лек","teacher":"Псарева","room":"9.201"},{"pair":4,"week":"both","subject":"Физическая культура","type":"","teacher":"","room":""}],"3":[{"pair":1,"week":"even","subject":"Экономика отрасли","type":"пр","teacher":"Псарева","room":"9.209"},{"pair":2,"week":"odd","subject":"Технологии создания программных продуктов","type":"лр+коп","teacher":"Полищук А.А.","room":"5.214"},{"pair":3,"week":"odd","subject":"Охрана труда и экология","type":"пр","teacher":"Иващенко","room":"5.511"}],"4":[{"pair":2,"week":"both","subject":"Математическая статистика","type":"лек","teacher":"Деревянко Т.А","room":"5.206"},{"pair":3,"week":"even","subject":"Математическая статистика","type":"пр","teacher":"Деревянко Т.А","room":"5.214"},{"pair":4,"week":"even","subject":"Основы военной подготовки","type":"пр","teacher":"Цараков","room":"1А.417"},{"pair":4,"week":"odd","subject":"Основы военной подготовки","type":"лек","teacher":"Цараков","room":"1А.417"}],"5":[{"pair":2,"week":"both","subject":"Теория принятия решений","type":"лек","teacher":"Носовская О.Б.","room":"5.206"},{"pair":4,"week":"both","subject":"Теория принятия решений","type":"пр+коп","teacher":"Носовская О.Б.","room":"5.207"}]},"ИТ1-23":{"1":[{"pair":1,"week":"odd","subject":"Технологии создания программных продуктов","type":"лек","teacher":"Лифшиц А.В.","room":"5.210"},{"pair":2,"week":"both","subject":"Методы и системы искусственного интеллекта","type":"лек","teacher":"Иванов Г.А.","room":"5.507"}],"2":[{"pair":2,"week":"even","subject":"Охрана труда и экология","type":"пр","teacher":"Иващенко","room":"5.511"},{"pair":2,"week":"odd","subject":"Охрана труда и экология","type":"лек","teacher":"Иващенко","room":"5.511"},{"pair":3,"week":"even","subject":"Экономика отрасли","type":"лек","teacher":"Псарева","room":"9.201"},{"pair":4,"week":"both","subject":"Физическая культура","type":"","teacher":"","room":""}],"3":[{"pair":2,"week":"even","subject":"Технологии создания программных продуктов","type":"лр+коп","teacher":"Полищук А.А.","room":"5.214"},{"pair":2,"week":"odd","subject":"Экономика отрасли","type":"пр","teacher":"Псарева","room":"9.209"},{"pair":3,"week":"even","subject":"Охрана труда и экология","type":"пр","teacher":"Иващенко","room":"5.511"}],"4":[{"pair":2,"week":"both","subject":"Математическая статистика","type":"лек","teacher":"Деревянко Т.А","room":"5.206"},{"pair":3,"week":"odd","subject":"Математическая статистика","type":"пр","teacher":"Деревянко Т.А","room":"5.214"},{"pair":4,"week":"even","subject":"Основы военной подготовки","type":"пр","teacher":"Цараков","room":"1А.417"},{"pair":4,"week":"odd","subject":"Основы военной подготовки","type":"лек","teacher":"Цараков","room":"1А.417"}],"5":[{"pair":2,"week":"both","subject":"Теория принятия решений","type":"лек","teacher":"Носовская О.Б.","room":"5.206"},{"pair":3,"week":"both","subject":"Теория принятия решений","type":"пр+коп","teacher":"Носовская О.Б.","room":"5.206"},{"pair":4,"week":"both","subject":"Методы и системы искусственного интеллекта","type":"пр+коп","teacher":"Туровник Б.А.","room":"5.216"}]},"ИБ1-23":{"1":[{"pair":1,"week":"both","subject":"Охрана труда и экология","type":"лек+пр","teacher":"Иващенко","room":"5.511"},{"pair":2,"week":"odd","subject":"Охрана труда и экология","type":"пр","teacher":"Иващенко","room":"5.511"},{"pair":4,"week":"both","subject":"Теория принятия решений","type":"лек","teacher":"Носовская О.Б.","room":"5.509"}],"2":[{"pair":2,"week":"both","subject":"Теория принятия решений","type":"пр+коп","teacher":"Носовская О.Б.","room":"5.210"},{"pair":3,"week":"even","subject":"Экономика отрасли","type":"лек","teacher":"Псарева","room":"9.201"},{"pair":3,"week":"odd","subject":"Экономика отрасли","type":"пр","teacher":"Псарева","room":"9.201"},{"pair":4,"week":"both","subject":"Физическая культура","type":"","teacher":"","room":""}],"3":[{"pair":2,"week":"both","subject":"Методы и системы искусственного интеллекта","type":"пр+коп","teacher":"Туровник Б.А.","room":"5.210"},{"pair":4,"week":"both","subject":"Методы и системы искусственного интеллекта","type":"лек","teacher":"Иванов Г.А.","room":"5.222"}],"4":[{"pair":4,"week":"even","subject":"Основы военной подготовки","type":"пр","teacher":"Цараков","room":"1А.417"},{"pair":4,"week":"odd","subject":"Основы военной подготовки","type":"лек","teacher":"Цараков","room":"1А.417"}],"5":[{"pair":2,"week":"both","subject":"Проектирование информационных систем","type":"лек","teacher":"Иванов Г.А.","room":"5.222"},{"pair":3,"week":"both","subject":"Проектирование информационных систем","type":"лаб+коп","teacher":"Туровник Б.А.","room":"5.214"}]}},"session":{"ИТ2-23":[{"date":"2026-12-21","pair":3,"type":"ЭКЗАМЕН","subject":"Методы и системы искусственного интеллекта","teacher":"Иванов Г.А.","room":"5.507"},{"date":"2026-12-22","pair":2,"type":"ДИФЗАЧЕТ","subject":"Охрана труда и экология","teacher":"Иващенко","room":"5.511"},{"date":"2026-12-22","pair":3,"type":"ЗАЧЕТ","subject":"Экономика отрасли","teacher":"Псарева","room":"9.201"},{"date":"2026-12-22","pair":4,"type":"ЗАЧЕТ","subject":"Физическая культура","teacher":"","room":""},{"date":"2026-12-23","pair":2,"type":"ЗАЧЕТ","subject":"Технологии создания программных продуктов","teacher":"Лифшиц А.В.","room":"5.210"},{"date":"2026-12-24","pair":2,"type":"ЗАЧЕТ","subject":"Теория принятия решений","teacher":"Носовская О.Б.","room":"5.206"},{"date":"2026-12-24","pair":4,"type":"ЗАЧЕТ","subject":"Основы военной подготовки","teacher":"Цараков","room":"1А.417"},{"date":"2026-12-25","pair":3,"type":"ЭКЗАМЕН","subject":"Математическая статистика","teacher":"Деревянко Т.А","room":"5.206"}],"ИТ1-23":[{"date":"2026-12-21","pair":3,"type":"ЭКЗАМЕН","subject":"Методы и системы искусственного интеллекта","teacher":"Иванов Г.А.","room":"5.507"},{"date":"2026-12-22","pair":2,"type":"ДИФЗАЧЕТ","subject":"Охрана труда и экология","teacher":"Иващенко","room":"5.511"},{"date":"2026-12-22","pair":3,"type":"ЗАЧЕТ","subject":"Экономика отрасли","teacher":"Псарева","room":"9.201"},{"date":"2026-12-22","pair":4,"type":"ЗАЧЕТ","subject":"Физическая культура","teacher":"","room":""},{"date":"2026-12-23","pair":2,"type":"ЗАЧЕТ","subject":"Технологии создания программных продуктов","teacher":"Лифшиц А.В.","room":"5.210"},{"date":"2026-12-24","pair":2,"type":"ЗАЧЕТ","subject":"Теория принятия решений","teacher":"Носовская О.Б.","room":"5.206"},{"date":"2026-12-24","pair":4,"type":"ЗАЧЕТ","subject":"Основы военной подготовки","teacher":"Цараков","room":"1А.417"},{"date":"2026-12-25","pair":3,"type":"ЭКЗАМЕН","subject":"Математическая статистика","teacher":"Деревянко Т.А","room":"5.206"}],"ИБ1-23":[{"date":"2026-12-21","pair":4,"type":"ЭКЗАМЕН","subject":"Проектирование информационных систем","teacher":"Иванов Г.А.","room":"5.507"},{"date":"2026-12-22","pair":2,"type":"ДИФЗАЧЕТ","subject":"Охрана труда и экология","teacher":"Иващенко","room":"5.511"},{"date":"2026-12-22","pair":3,"type":"ЗАЧЕТ","subject":"Экономика отрасли","teacher":"Псарева","room":"9.201"},{"date":"2026-12-22","pair":4,"type":"ЗАЧЕТ","subject":"Физическая культура","teacher":"","room":""},{"date":"2026-12-24","pair":2,"type":"ЗАЧЕТ","subject":"Теория принятия решений","teacher":"Носовская О.Б.","room":"5.206"},{"date":"2026-12-24","pair":4,"type":"ЗАЧЕТ","subject":"Основы военной подготовки","teacher":"Цараков","room":"1А.417"},{"date":"2026-12-25","pair":3,"type":"ЭКЗАМЕН","subject":"Методы и системы искусственного интеллекта","teacher":"Иванов Г.А.","room":"5.522"}]}};
+const DAYS=['Воскре|сенье','Поне|дельник','Втор|ник','Сре|да','Чет|верг','Пят|ница','Суб|бота'];
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const ROMAN=['I','II','III','IV','V'],KIND={'ЭКЗАМЕН':'экзамен','ДИФЗАЧЕТ':'дифзачёт','ЗАЧЕТ':'зачёт'};
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let tab='today',group=get('t-group','ИТ2-23'),theme=get('t-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const num=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5,iso=s=>Date.parse(s)/864e5;
+const week=d=>Math.floor((num(d)-iso(data.start))/7)+1,parity=d=>week(d)%2?'odd':'even';
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+function dayList(d){
+  const s=data.session[group]||[];
+  if(s.length&&num(d)>=iso(s[0].date)&&num(d)<=iso(s[s.length-1].date))return s.filter(e=>iso(e.date)===num(d)).map(e=>({...e,type:KIND[e.type]}));
+  if(num(d)>iso(data.end))return [];
+  return (data.groups[group][d.getDay()]||[]).filter(l=>l.week==='both'||l.week===parity(d));
+}
+function card(l,i,cls='',tag=''){
+  const [a,b]=data.times[l.pair-1];
+  return `<article class="card c${i%3} ${cls}" style="--r:${i%2?1:-1}deg"><div class="row mono"><span>${ROMAN[l.pair-1]} пара${tag}</span><span>${a}–${b}</span></div>
+  <h2>${l.subject}</h2><div class="mono">${[l.type,l.teacher].filter(Boolean).join(' · ')||'&nbsp;'}</div>
+  <div class="tear mono"><span>${l.room?'аудитория':''}</span><b>${l.room}</b></div></article>`;
+}
+function today(now){
+  const list=dayList(now),m=now.getHours()*60+now.getMinutes(),[x,y]=DAYS[now.getDay()].split('|');
+  const cur=list.find(l=>m>=mins(data.times[l.pair-1][0])&&m<mins(data.times[l.pair-1][1])),nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
+  const left=n=>n>=60?Math.floor(n/60)+' ч '+n%60+' мин':n+' мин';
+  let show=list,label='',status=cur?'До конца пары '+left(mins(data.times[cur.pair-1][1])-m):nxt?'Следующая через '+left(mins(data.times[nxt.pair-1][0])-m):list.length?'Пары на сегодня закончились':'Сегодня пар нет';
+  if(!list.length)for(let i=1;i<=14;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if(dayList(d).length){show=dayList(d);label=`<h3>Дальше: ${d.getDate()} ${MON[d.getMonth()]}</h3>`;break}}
+  return `<header><h1>${x}-<em>${y}</em></h1><div class="stamp mono">неделя<br>№ ${week(now)}</div><p class="mono">${now.getDate()} ${MON[now.getMonth()]} · ${parity(now)==='odd'?'нечётная':'чётная'}</p></header>
+  <p class="status">${status}</p>${label}${show.map((l,i)=>card(l,i,label?'':l===cur?'now':m>=mins(data.times[l.pair-1][1])?'off':'')).join('')}`;
+}
+function weekView(now){
+  const base=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getDay()===6?2:now.getDay()===0?1:0)),p=parity(base);
+  let h=`<header><h1>Неде-<em>ля</em></h1><p class="mono">${base.getDate()===now.getDate()?'сейчас':'следующая'}: ${p==='odd'?'нечётная':'чётная'}</p></header>`;
+  ['Понедельник','Вторник','Среда','Четверг','Пятница'].forEach((n,i)=>{
+    const list=[...data.groups[group][i+1]].sort((a,b)=>a.pair-b.pair);
+    h+=`<h3>${n}</h3>`+list.map((l,j)=>card(l,j,l.week!=='both'&&l.week!==p?'off':'',l.week==='both'?'':l.week==='odd'?' · нечет':' · чёт')).join('');
+  });
+  return h;
+}
+function render(){
+  document.documentElement.dataset.theme=theme;
+  app.innerHTML=`<div class="top mono"><span>УНИИТ · ПГТУ</span><button data-theme-toggle>${theme==='dark'?'☀ светлая':'☾ тёмная'}</button></div>
+  <div class="groups">${Object.keys(data.groups).map(g=>`<button data-group="${g}" class="${g===group?'on':''}">${g}</button>`).join('')}</div>`+(tab==='today'?today:weekView)(new Date());
+  document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.tab===tab?'on':'');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;scrollTo(0,0)}
+  if(b.dataset.group){group=b.dataset.group;set('t-group',group)}
+  if('themeToggle' in b.dataset){theme=theme==='dark'?'light':'dark';set('t-theme',theme)}
+  render()});
+render();setInterval(render,30000);
+</script></body></html>
