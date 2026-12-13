@@ -25,7 +25,8 @@ h2 small{font-size:15px;font-weight:400;color:var(--sub)}
 h2.today{color:var(--blue)}
 .seg{display:flex;background:var(--seg);border-radius:9px;padding:2px;margin-bottom:8px}
 .seg button{flex:1;border:0;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit;padding:8px;border-radius:7px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--segon);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.seg{position:relative}.seg button{position:relative}
+.pill{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/var(--n));transform:translateX(calc(var(--i)*100%));background:var(--segon);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .status{background:var(--blue);color:#fff;border-radius:14px;padding:14px 16px;margin-top:12px}
 .status b{display:block;font-size:22px}
 .status span{font-size:15px;opacity:.9}
@@ -44,6 +45,10 @@ h2.today{color:var(--blue)}
 body{overflow-x:hidden}main{min-height:100vh;touch-action:pan-y}
 .wk.exam{background:var(--red)}.wk.dif{background:#c96a00}.wk.test{background:var(--blue)}
 .time small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:2px;white-space:nowrap}
+.progress{height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;border-radius:3px;background:#fff;transform-origin:left}.progress i.grow{animation:grow .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.progress i.grow{animation:none}}
 .now .info{border-color:var(--red)}
 .now .time{color:var(--red)}
 .done{opacity:.45}
@@ -66,7 +71,7 @@ nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:
 <script>
 const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-let data,tab='today',group='ИТ2-23';
+let data,grown=false,tab='today',group='ИТ2-23';
 try{group=localStorage.getItem('group')||group}catch(e){}
 
 const dayNum=(y,m,d)=>Date.UTC(y,m,d)/864e5;
@@ -97,7 +102,7 @@ function row(l,state){
   <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 const card=(list,state)=>`<div class="card">${list.length?list.map(l=>row(l,state&&state(l))).join(''):'<div class="empty">Пар нет</div>'}</div>`;
-const seg=(key,items,on)=>`<div class="seg">${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
+const seg=(key,items,on)=>`<div class="seg" style="--n:${items.length};--i:${items.findIndex(x=>x[0]===on)}"><span class="pill"></span>${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
 const head=(sub,title)=>`<div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group);
 const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
 
@@ -109,7 +114,10 @@ function todayView(now){
   const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
   const box=(a,b)=>`<div class="status"><span>${a}</span><b>${b}</b></div>`;
   const nd=nextStudyDay(now);
-  if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m));
+  const bar=()=>{const a=mins(data.times[cur.pair-1][0]),b=mins(data.times[cur.pair-1][1]),t=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+    const cls=grown?'':'grow';grown=true;
+    return `<div class="progress"><i class="${cls}" style="width:${((t-a)/(b-a)*100).toFixed(1)}%"></i></div>`};
+  if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar());
   else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
   else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'');
@@ -159,27 +167,55 @@ function render(){
 function show(next){
   if(!data||next===tab)return;
   const dir=TABS.indexOf(next)>TABS.indexOf(tab)?1:-1;
-  tab=next;render();scrollTo(0,0);
-  app.animate([{transform:`translateX(${dir*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
+  tab=next;grown=false;render();scrollTo(0,0);
+  if(!calm())app.animate([{transform:`translateX(${dir*55}%)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.tab)return show(d.tab);
-  if(d.group){group=d.group;try{localStorage.setItem('group',group)}catch(e){}}
+  if(d.group){
+    const from=Object.keys(data.groups).indexOf(group);
+    group=d.group;try{localStorage.setItem('group',group)}catch(e){}
+    render();
+    const to=Object.keys(data.groups).indexOf(group);
+    if(!calm())document.querySelector('.pill').animate([{transform:`translateX(${from*100}%)`},{transform:`translateX(${to*100}%)`}],{duration:380,easing:'cubic-bezier(.3,1.25,.4,1)'});
+    return;
+  }
   render();
 });
 let touch=null;
-document.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-document.addEventListener('touchend',e=>{
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const settle=()=>{const from=app.style.transform;app.style.transform=app.style.opacity='';
+  if(from&&!calm())app.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})};
+const neighbour=dx=>TABS[TABS.indexOf(tab)+(dx<0?1:-1)];
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),dx:0,axis:''}:null},{passive:true});
+document.addEventListener('touchmove',e=>{
   if(!touch)return;
-  const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){const t=TABS[TABS.indexOf(tab)+(dx<0?1:-1)];if(t)show(t)}
+  if(e.touches.length>1){touch=null;return settle()}
+  const dx=e.touches[0].clientX-touch.x,dy=e.touches[0].clientY-touch.y;
+  if(!touch.axis&&Math.abs(dx)+Math.abs(dy)>8)touch.axis=Math.abs(dx)>1.3*Math.abs(dy)?'x':'y';
+  if(touch.axis!=='x')return;
+  touch.dx=dx;
+  const move=neighbour(dx)?dx:dx/4; // на крайней вкладке тянется туго
+  app.style.transform=`translateX(${move}px)`;
+  app.style.opacity=1-Math.min(Math.abs(move)/innerWidth,.6);
 },{passive:true});
+function release(){
+  if(!touch)return;
+  const {dx,t,axis}=touch;touch=null;
+  if(axis!=='x')return;
+  const next=neighbour(dx),far=Math.abs(dx)>innerWidth*.28,flick=Math.abs(dx)>50&&Date.now()-t<300;
+  if(!next||!(far||flick))return settle();
+  app.style.transform=app.style.opacity='';
+  show(next);
+}
+document.addEventListener('touchend',release,{passive:true});
+document.addEventListener('touchcancel',()=>{touch=null;settle()},{passive:true});
 const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render()});
 load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
 setInterval(render,15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(render)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){grown=false;load().catch(render)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
