@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Расписание</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Пары">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#000;--sub:#6c6c70;--line:rgba(60,60,67,.18);--blue:#007aff;--red:#ff3b30;--seg:rgba(118,118,128,.14);--segon:#fff;--bar:rgba(249,249,249,.85)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--line:rgba(84,84,88,.6);--blue:#0a84ff;--red:#ff453a;--seg:rgba(118,118,128,.26);--segon:#636366;--bar:rgba(28,28,30,.85)}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:17px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 80px)}
+body.week main{max-width:1200px}
+.over{color:var(--sub);font-size:13px;font-weight:600;text-transform:uppercase}
+h1{font-size:34px;letter-spacing:.2px;margin:2px 0 12px}
+h2{font-size:20px;margin:22px 4px 8px}
+h2 small{font-size:15px;font-weight:400;color:var(--sub)}
+h2.today{color:var(--blue)}
+.seg{display:flex;background:var(--seg);border-radius:9px;padding:2px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit;padding:8px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--segon);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.status{background:var(--blue);color:#fff;border-radius:14px;padding:14px 16px;margin-top:12px}
+.status b{display:block;font-size:22px}
+.status span{font-size:15px;opacity:.9}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:12px;padding:12px 14px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:78px;right:0;height:1px;transform:scaleY(.5);background:var(--line)}
+.time{width:52px;flex:none;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.time i{display:block;font-style:normal;font-weight:400;color:var(--sub)}
+.info{min-width:0;flex:1;border-left:3px solid var(--line);padding-left:10px}
+.info .name{font-weight:600}
+.info .meta{font-size:14px;color:var(--sub);margin-top:3px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--blue);margin-right:6px}
+.now .info{border-color:var(--red)}
+.now .time{color:var(--red)}
+.done{opacity:.45}
+.empty{padding:16px;color:var(--sub);text-align:center}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:200px;border:0;background:none;color:var(--sub);font-family:inherit;font-size:11px;font-weight:600;padding:8px 0 6px;cursor:pointer}
+nav button[aria-pressed=true]{color:var(--blue)}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(min-width:900px){.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
+.grid .row{flex-direction:column;gap:6px}.grid .time{width:auto;display:flex;gap:6px}.grid .time i::before{content:"– "}.grid .row+.row::before{left:14px}.grid h2{font-size:17px}}
+</style>
+</head>
+<body>
+<main id="app"><div class="empty">Загрузка…</div></main>
+<nav>
+<button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сегодня</button>
+<button data-tab="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Неделя</button>
+</nav>
+<script>
+const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+let data,tab='today',parity=null,group='ИТ2-23';
+try{group=localStorage.getItem('group')||group}catch(e){}
+
+const dayNum=(y,m,d)=>Date.UTC(y,m,d)/864e5;
+const num=d=>dayNum(d.getFullYear(),d.getMonth(),d.getDate());
+const iso=s=>{const [y,m,d]=s.split('-');return dayNum(+y,m-1,+d)};
+const weekNo=d=>Math.floor((num(d)-iso(data.start))/7)+1;
+const parityOf=d=>weekNo(d)%2?'odd':'even';
+const PNAME={even:'чётная',odd:'нечётная'};
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+const lessons=(wd,p)=>(data.groups[group][wd]||[]).filter(l=>l.week==='both'||l.week===p);
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const dateText=d=>d.getDate()+' '+MONTHS[d.getMonth()];
+const dur=m=>m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';
+const over=d=>num(d)>iso(data.end);
+function nextStudyDay(from){
+  for(let i=1;i<=14;i++){const d=addDays(from,i);if(over(d))return null;if(lessons(d.getDay(),parityOf(d)).length)return d}
+  return null;
+}
+function row(l,state){
+  const [a,b]=data.times[l.pair-1];
+  return `<div class="row ${state||''}"><div class="time">${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
+  <div class="meta">${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
+}
+const card=(list,state)=>`<div class="card">${list.length?list.map(l=>row(l,state&&state(l))).join(''):'<div class="empty">Пар нет</div>'}</div>`;
+const seg=(key,items,on)=>`<div class="seg">${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
+const head=(sub,title)=>`<div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group);
+const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
+
+function todayView(now){
+  if(over(now))return head(dateText(now),'Сегодня')+expired;
+  const p=parityOf(now),list=lessons(now.getDay(),p),m=now.getHours()*60+now.getMinutes();
+  let h=head(`${dateText(now)} · ${weekNo(now)}-я неделя · ${PNAME[p]}`,DAYS[now.getDay()]);
+  const cur=list.find(l=>m>=mins(data.times[l.pair-1][0])&&m<mins(data.times[l.pair-1][1]));
+  const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
+  const box=(a,b)=>`<div class="status"><span>${a}</span><b>${b}</b></div>`;
+  const nd=nextStudyDay(now);
+  if(cur)h+=box('Идёт: '+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m));
+  else if(nxt)h+=box('Следующая: '+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
+  else h+=box(list.length?'Пары на сегодня закончились':'Сегодня пар нет',nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
+  if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'');
+  else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${PNAME[parityOf(nd)]}</small></h2>`+card(lessons(nd.getDay(),parityOf(nd)));
+  return h;
+}
+function weekView(now){
+  // в выходные по умолчанию показываем следующую неделю
+  const base=now.getDay()===6?addDays(now,2):now.getDay()===0?addDays(now,1):now;
+  const p=parity||parityOf(base),mark=p===parityOf(base);
+  let h=head(over(now)?'Расписание устарело, обнови файл':`${base===now?'Сейчас':'Следующая'}: ${PNAME[parityOf(base)]}`,'Неделя')+seg('parity',[['even','Чётная'],['odd','Нечётная']],p)+'<div class="grid">';
+  for(let wd=1;wd<=5;wd++){
+    const today=mark&&!over(now)&&wd===now.getDay();
+    h+=`<section><h2 class="${today?'today':''}">${DAYS[wd]}</h2>${card(lessons(wd,p))}</section>`;
+  }
+  return h+'</div>';
+}
+function render(){
+  if(!data)return;
+  if(!data.groups[group])group=Object.keys(data.groups)[0];
+  document.body.className=tab;
+  app.innerHTML=(tab==='today'?todayView:weekView)(new Date());
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.tab){tab=d.tab;parity=null;scrollTo(0,0)}
+  if(d.group){group=d.group;try{localStorage.setItem('group',group)}catch(e){}}
+  if(d.parity)parity=d.parity;
+  render();
+});
+const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render()});
+load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
+setInterval(render,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(render)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
