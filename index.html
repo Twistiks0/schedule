@@ -43,6 +43,7 @@ h2.today{color:var(--blue)}
 .info:has(.wk.even){border-color:#5856d6}.info:has(.wk.odd){border-color:#c96a00}
 body{overflow-x:hidden}main{min-height:100vh;touch-action:pan-y}
 .wk.exam{background:var(--red)}.wk.dif{background:#c96a00}.wk.test{background:var(--blue)}
+.time small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:2px;white-space:nowrap}
 .now .info{border-color:var(--red)}
 .now .time{color:var(--red)}
 .done{opacity:.45}
@@ -52,7 +53,7 @@ nav button{flex:1;max-width:200px;border:0;background:none;color:var(--sub);font
 nav button[aria-pressed=true]{color:var(--blue)}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 @media(min-width:900px){.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
-.grid .row{flex-direction:column;gap:6px}.grid .time{width:auto;display:flex;gap:6px}.grid .time i::before{content:"– "}.grid .row+.row::before{left:14px}.grid h2{font-size:17px}}
+.grid .row{flex-direction:column;gap:6px}.grid .time{width:auto;display:flex;gap:6px;align-items:baseline}.grid .time small{margin:0}.grid .time i::before{content:"– "}.grid .row+.row::before{left:14px}.grid h2{font-size:17px}}
 </style>
 </head>
 <body>
@@ -92,7 +93,7 @@ function nextStudyDay(from){
 }
 function row(l,state){
   const [a,b]=data.times[l.pair-1];
-  return `<div class="row ${state||''}"><div class="time">${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
+  return `<div class="row ${state||''}"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
   <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 const card=(list,state)=>`<div class="card">${list.length?list.map(l=>row(l,state&&state(l))).join(''):'<div class="empty">Пар нет</div>'}</div>`;
