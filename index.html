@@ -52,6 +52,7 @@ body{overflow-x:hidden}main{min-height:100vh;touch-action:pan-y}
 .now .info{border-color:var(--red)}
 .now .time{color:var(--red)}
 .done{opacity:.45}
+.gap{padding:8px 14px 8px 78px;font-size:13px;font-weight:600;color:var(--sub);background:var(--seg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .empty{padding:16px;color:var(--sub);text-align:center}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;max-width:200px;border:0;background:none;color:var(--sub);font-family:inherit;font-size:11px;font-weight:600;padding:8px 0 6px;cursor:pointer}
@@ -131,7 +132,8 @@ function row(l,state){
   return `<div class="row ${state||''}" style="--c:hsl(${hue(l.subject)} 65% 52%)"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
   <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
-const card=(list,state)=>`<div class="card">${list.length?list.map(l=>row(l,state&&state(l))).join(''):'<div class="empty">Пар нет</div>'}</div>`;
+const gapOf=(a,b)=>a&&b.pair-a.pair>1?mins(data.times[b.pair-1][0])-mins(data.times[a.pair-1][1]):0;
+const card=(list,state,gaps)=>`<div class="card">${list.length?list.map((l,i)=>{const g=gaps?gapOf(list[i-1],l):0;return (g>0?`<div class="gap">Окно · ${dur(g)}</div>`:'')+row(l,state&&state(l))}).join(''):'<div class="empty">Пар нет</div>'}</div>`;
 const seg=(key,items,on)=>`<div class="seg" style="--n:${items.length};--i:${items.findIndex(x=>x[0]===on)}"><span class="pill"></span>${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
 const head=(sub,title)=>`<div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group);
 const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
@@ -150,8 +152,8 @@ function todayView(now){
   if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar());
   else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
   else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
-  if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'');
-  else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${dayLabel(nd)}</small></h2>`+card(dayList(nd));
+  if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'',true);
+  else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${dayLabel(nd)}</small></h2>`+card(dayList(nd),null,true);
   return h;
 }
 function weekView(now){
