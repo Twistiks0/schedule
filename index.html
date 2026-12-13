@@ -26,7 +26,7 @@ h2 small{font-size:15px;font-weight:400;color:var(--sub)}
 h2.today{color:var(--blue)}
 .seg{display:flex;background:var(--seg);border-radius:9px;padding:2px;margin-bottom:8px}
 .seg button{flex:1;border:0;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit;padding:8px;border-radius:7px;cursor:pointer}
-.seg{position:relative}.seg button{position:relative}
+.seg{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}.seg button{position:relative}
 .pill{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/var(--n));transform:translateX(calc(var(--i)*100%));background:var(--segon);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .status{background:var(--blue);color:#fff;border-radius:14px;padding:14px 16px;margin-top:12px}
 .status b{display:block;font-size:22px}
@@ -249,7 +249,7 @@ function ghostFor(next,move){
   ghost.el.style.transform=`translateX(${ghost.side*innerWidth+move}px)`;
 }
 const neighbour=dx=>TABS[TABS.indexOf(tab)+(dx<0?1:-1)];
-document.addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),dx:0,axis:''}:null},{passive:true});
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.seg')?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),dx:0,axis:''}:null},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!touch)return;
   if(e.touches.length>1){touch=null;return settle()}
@@ -277,6 +277,41 @@ function release(){
 }
 document.addEventListener('touchend',release,{passive:true});
 document.addEventListener('touchcancel',()=>{touch=null;settle()},{passive:true});
+// перетаскивание переключателя групп
+(()=>{
+  let d=null,lastDrag=0;
+  const EASE='cubic-bezier(.3,1.25,.4,1)';
+  document.addEventListener('pointerdown',e=>{
+    const sg=e.target.closest('.seg');if(!sg||e.button>0)return;
+    const n=+sg.style.getPropertyValue('--n'),w=(sg.getBoundingClientRect().width-4)/n;
+    d={sg,n,w,x:e.clientX,i0:+sg.style.getPropertyValue('--i'),pos:+sg.style.getPropertyValue('--i'),on:false,id:e.pointerId};
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.x;
+    if(!d.on){if(Math.abs(dx)<5)return;d.on=true;try{d.sg.setPointerCapture(e.pointerId)}catch(_){}}
+    const prev=Math.round(d.pos);
+    d.pos=Math.min(d.n-1,Math.max(0,d.i0+dx/d.w));
+    d.sg.querySelector('.pill').style.transform=`translateX(${d.pos*100}%)`;
+    if(Math.round(d.pos)!==prev)buzz();
+  });
+  const end=e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const {sg,pos,on,i0}=d;d=null;
+    if(!on)return;
+    lastDrag=Date.now();
+    const i=Math.round(pos),keys=[...sg.querySelectorAll('button')].map(b=>b.dataset.group);
+    const anim=()=>{const pl=document.querySelector('.pill');
+      if(pl&&!calm())pl.animate([{transform:`translateX(${pos*100}%)`},{transform:`translateX(${i*100}%)`}],{duration:380,easing:EASE})};
+    if(keys[i]!==group){
+      group=keys[i];try{localStorage.setItem('group',group)}catch(_){}
+      render();anim();
+    }else{sg.querySelector('.pill').style.transform='';anim()}
+  };
+  document.addEventListener('pointerup',end);
+  document.addEventListener('pointercancel',end);
+  document.addEventListener('click',e=>{if(Date.now()-lastDrag<300&&e.target.closest('.seg')){e.stopPropagation();e.preventDefault()}},true);
+})();
 const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render()});
 load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
 setInterval(render,15000);
