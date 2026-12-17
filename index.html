@@ -104,6 +104,15 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 .fx em{position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(100deg,transparent,var(--glare),transparent);transform:translateX(-160%) skewX(-18deg);will-change:transform;animation:glare 7s cubic-bezier(.45,0,.2,1) infinite}
 @keyframes glare{0%{transform:translateX(-160%) skewX(-18deg)}32%,100%{transform:translateX(340%) skewX(-18deg)}}
 @media(prefers-reduced-motion:reduce){.fx i,.fx em{animation:none}.fx em{display:none}}
+/* закреплённая шапка */
+.head{position:sticky;top:0;z-index:5;margin:calc(-14px - env(safe-area-inset-top)) -16px 0;padding:calc(14px + env(safe-area-inset-top)) 16px 8px;background:transparent;transition:background-color .4s,box-shadow .4s,margin-bottom .45s cubic-bezier(.32,.72,0,1)}
+.head .seg{margin-bottom:0}
+.head .over{height:16px;line-height:16px;overflow:hidden;transition:height .45s cubic-bezier(.32,.72,0,1),opacity .3s}
+.head h1{font-size:34px;line-height:40px;margin:0 0 10px;transform-origin:left;transition:font-size .45s cubic-bezier(.32,.72,0,1),line-height .45s cubic-bezier(.32,.72,0,1),margin .45s cubic-bezier(.32,.72,0,1)}
+.head.min{margin-bottom:-34px;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 .5px 0 var(--line)}
+.head.min .over{height:0;opacity:0}
+.head.min h1{font-size:20px;line-height:26px;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.head,.head *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -152,7 +161,7 @@ function row(l,state){
 const gapOf=(a,b)=>a&&b.pair-a.pair>1?mins(data.times[b.pair-1][0])-mins(data.times[a.pair-1][1]):0;
 const card=(list,state,gaps)=>`<div class="card">${list.length?list.map((l,i)=>{const g=gaps?gapOf(list[i-1],l):0;return (g>0?`<div class="gap">Окно · ${dur(g)}</div>`:'')+row(l,state&&state(l))}).join(''):'<div class="empty">Пар нет</div>'}</div>`;
 const seg=(key,items,on)=>`<div class="seg" style="--n:${items.length};--i:${items.findIndex(x=>x[0]===on)}"><span class="pill"></span>${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
-const head=(sub,title)=>`<div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group);
+const head=(sub,title)=>`<div class="head"><div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group)+'</div>';
 const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
 
 // фазу считаем от часов, чтобы перерисовка раз в 15 с не сбрасывала анимацию
@@ -217,7 +226,10 @@ function render(){
   document.body.className=tab;
   app.innerHTML=VIEWS[tab](new Date());
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  hdUpd();
 }
+function hdUpd(){const h=app.querySelector('.head');if(h)h.classList.toggle('min',scrollY>(h.classList.contains('min')?8:48))}
+addEventListener('scroll',()=>requestAnimationFrame(hdUpd),{passive:true});
 // анимация значка вкладки
 function play(name){
   const b=document.querySelector(`nav [data-tab="${name}"]`);
