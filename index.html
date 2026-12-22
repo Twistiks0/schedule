@@ -167,6 +167,7 @@ function fullName(t){
   const c=STAFF.filter(n=>{const p=n.split(' ');return ye(p[0])===sn&&ini.every((x,i)=>p[i+1]&&ye(p[i+1][0])===x)});
   return c.length===1?c[0]:'';
 }
+const short=t=>{const f=fullName(t);if(!f)return t;const p=f.split(' ');return p[0]+' '+p[1][0]+'.'+(p[2]?p[2][0]+'.':'')};
 const session=()=>(data.session||{})[group]||[];
 // с первого по последний день сессии обычных пар нет
 const inSession=d=>{const l=session();return !!l.length&&num(d)>=iso(l[0].date)&&num(d)<=iso(l[l.length-1].date)};
@@ -180,7 +181,7 @@ function nextStudyDay(from){
 function row(l,state){
   const [a,b]=data.times[l.pair-1];
   return `<div class="row ${state||''}" data-r="${ROWS.push(l)-1}" style="--c:hsl(${hue(l.subject)} 65% 52%)"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
-  <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
+  <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[short(l.teacher),l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 const gapOf=(a,b)=>a&&b.pair-a.pair>1?mins(data.times[b.pair-1][0])-mins(data.times[a.pair-1][1]):0;
 const card=(list,state,gaps)=>`<div class="card">${list.length?list.map((l,i)=>{const g=gaps?gapOf(list[i-1],l):0;return (g>0?`<div class="gap">Окно · ${dur(g)}</div>`:'')+row(l,state&&state(l))}).join(''):'<div class="empty">Пар нет</div>'}</div>`;
@@ -268,7 +269,7 @@ function back(l){
   const g=data.groups[group],ls=[];
   for(const wd of Object.keys(g))for(const x of g[wd])if(x.subject===l.subject&&x!==l){
     const [p,q]=data.times[x.pair-1];
-    ls.push([SH[wd],x.week==='even'?'чёт':x.week==='odd'?'нечет':'',p+'–'+q,x.type,x.room&&'ауд. '+x.room,x.teacher].filter(Boolean).join(' · '));
+    ls.push([SH[wd],x.week==='even'?'чёт':x.week==='odd'?'нечет':'',p+'–'+q,x.type,x.room&&'ауд. '+x.room,short(x.teacher)].filter(Boolean).join(' · '));
   }
   const ss=session().filter(e=>e.subject===l.subject&&!(e.date===l.date&&e.pair===l.pair)).map(e=>{
     const [y,mo,d]=e.date.split('-'),[p,q]=data.times[e.pair-1];
