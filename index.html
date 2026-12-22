@@ -91,11 +91,13 @@ main{position:relative;z-index:1}nav{z-index:2}
 nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 /* плашка «сейчас / дальше»: кольцо + стопка, цвет по предмету */
-.status.tint{background:linear-gradient(135deg,hsl(var(--h) 68% 44%),hsl(calc(var(--h) + 40) 70% 32%));--fx1:hsla(calc(var(--h) - 30),100%,75%,.35);--fx2:hsla(calc(var(--h) + 70),80%,28%,.5);--fx3:hsla(var(--h),100%,80%,.3)}
+.status.tint{background:linear-gradient(125deg,hsl(var(--h) 36% 46%),hsl(calc(var(--h) + 45) 38% 35%),hsl(calc(var(--h) - 35) 34% 42%),hsl(calc(var(--h) + 25) 36% 33%));background-size:300% 300%;animation:flow 9s ease-in-out var(--d,0s) infinite alternate;--fx1:hsla(calc(var(--h) - 45),60%,78%,.45);--fx2:hsla(calc(var(--h) + 75),45%,26%,.6);--fx3:hsla(calc(var(--h) + 30),60%,80%,.38)}
+@keyframes flow{from{background-position:0% 0%}to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.status.tint{animation:none}}
 .stack{margin-top:12px}
 .stack .status{margin:0;border-radius:20px}
 .stack.two{cursor:pointer;-webkit-user-select:none;user-select:none}
-.status.nc{display:flex;align-items:center;gap:14px;padding:14px;position:relative;z-index:2;box-shadow:0 6px 18px hsla(var(--h),60%,30%,.3)}
+.status.nc{display:flex;align-items:center;gap:14px;padding:14px;position:relative;z-index:2;box-shadow:0 6px 18px hsla(var(--h),30%,30%,.25)}
 .ring{width:84px;height:84px;flex:none;display:grid;place-items:center}
 .ring>*{grid-area:1/1}
 .ring svg{width:84px;height:84px;transform:rotate(-90deg)}
@@ -232,7 +234,7 @@ function todayView(now){
   const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
   const nd=nextStudyDay(now),t=m+now.getSeconds()/60;
   const start=l=>mins(data.times[l.pair-1][0]),end=l=>mins(data.times[l.pair-1][1]);
-  const tint=l=>l?` tint" style="--h:${hue(l.subject)}`:'';
+  const tint=l=>l?` tint" style="--h:${hue(l.subject)};--d:-${(Date.now()/1000%18).toFixed(2)}s`:'';
   const info=l=>[l.room&&'ауд. '+l.room,short(l.teacher)].filter(Boolean).join(' · ');
   const what=l=>l.kind?' · '+l.kind[0].toLowerCase():'';
   // o: пара + подпись, время в кольце и его заполнение
