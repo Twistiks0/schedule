@@ -113,11 +113,13 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 @media(prefers-reduced-motion:reduce){.head{transition:none}}
 /* разворот карточки */
 .row[data-r]{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.fxov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.fxc{position:fixed;z-index:41;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.fxf{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:18px;overflow:hidden;background:var(--card)}
+.fxov{position:fixed;inset:0;z-index:40;overscroll-behavior:contain}
+.fxbg{position:absolute;inset:0;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fxs .row::before{content:"";position:absolute;top:0;left:78px;right:0;height:1px;transform:scaleY(.5);background:var(--line)}
+.fxc{position:fixed;z-index:41;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;}
+.fxf{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:inherit;overflow:hidden;background:var(--card)}
 .fxfr{display:flex;align-items:center}.fxfr .row{flex:1}
-.fxb{box-sizing:border-box;transform:rotateY(180deg);overflow:auto;padding:22px 18px 18px;border-top:4px solid var(--c)}
+.fxb{box-sizing:border-box;overscroll-behavior:contain;transform:rotateY(180deg);overflow:auto;padding:22px 18px 18px;border-top:4px solid var(--c)}
 .fxm{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;transform:none;inset:auto auto auto -9999px;max-height:none;overflow:visible}
 .fxb h3{margin:0 28px 6px 0;font-size:21px;line-height:1.2}
 .fxb .fb{display:inline-block;font-size:12px;font-weight:700;color:var(--c);margin-bottom:12px}
@@ -280,30 +282,37 @@ function openSheet(el){
   const l=ROWS[+el.dataset.r];if(!l||document.querySelector('.fxov'))return;
   buzz();
   const R=el.getBoundingClientRect(),W=Math.min(innerWidth-32,400),st=`--c:hsl(${hue(l.subject)} 65% 52%)`,html=back(l);
+  const up=!!el.previousElementSibling,dn=!!el.nextElementSibling,r0=`${up?0:14}px ${up?0:14}px ${dn?0:14}px ${dn?0:14}px`;
   const m=document.createElement('div');m.className='fxb fxm';m.style.cssText=`width:${W}px;${st}`;m.innerHTML=html;document.body.appendChild(m);
   const H=Math.min(m.offsetHeight,innerHeight*.82);m.remove();
   const ov=document.createElement('div');ov.className='fxov';
+  const bg=document.createElement('div');bg.className='fxbg';
   const c=document.createElement('div');c.className='fxc';
-  c.style.cssText=`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;${st}`;
-  c.innerHTML=`<div class="fxf fxfr">${el.outerHTML}</div><div class="fxf fxb">${html}</div>`;
-  ov.appendChild(c);document.body.appendChild(ov);el.style.visibility='hidden';
-  const to={left:(innerWidth-W)/2+'px',top:(innerHeight-H)/2+'px',width:W+'px',height:H+'px'},P='perspective(1100px) rotateY(';
+  c.style.cssText=`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;border-radius:${r0};${st}`;
+  c.innerHTML=`<div class="fxf fxfr${up?' fxs':''}">${el.outerHTML}</div><div class="fxf fxb">${html}</div>`;
+  ov.append(bg,c);document.body.appendChild(ov);el.style.visibility='hidden';
+  const to={left:(innerWidth-W)/2+'px',top:(innerHeight-H)/2+'px',width:W+'px',height:H+'px'},P='perspective(1100px) rotateY(',S0='0 0 0 rgba(0,0,0,0)',S1='0 24px 60px rgba(0,0,0,.35)';
   let an=null,shut=0;
-  if(calm()){Object.assign(c.style,to);c.style.transform=P+'180deg)'}
+  if(calm())Object.assign(c.style,to,{transform:P+'180deg)',borderRadius:'18px',boxShadow:S1});
   else{
-    an=c.animate([{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px',transform:P+'0deg)'},{...to,transform:P+'180deg)'}],{duration:650,easing:IOS,fill:'forwards'});
-    ov.animate([{opacity:0},{opacity:1}],{duration:300,fill:'backwards'});
+    an=c.animate([{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px',transform:P+'0deg)',borderRadius:r0,boxShadow:S0},{...to,transform:P+'180deg)',borderRadius:'18px',boxShadow:S1}],{duration:620,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+    bg.animate([{opacity:0},{opacity:1}],{duration:400,fill:'backwards'});
   }
-  const done=()=>{ov.remove();el.style.visibility=''};
-  const close=()=>{
+  const kd=e=>{if(e.key==='Escape')close()};
+  const done=()=>{removeEventListener('keydown',kd);el.style.visibility='';ov.remove()};
+  function close(){
     if(shut)return;shut=1;buzz();
     if(!an)return done();
     an.reverse();an.onfinish=done;
-    ov.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'});
-  };
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.fxx'))close()});
-  ['touchstart','touchmove','touchend'].forEach(t=>ov.addEventListener(t,e=>{e.stopPropagation();if(t==='touchmove'&&!e.target.closest('.fxb'))e.preventDefault()},{passive:false}));
-  addEventListener('keydown',function k(e){if(e.key==='Escape'){close();removeEventListener('keydown',k)}});
+    bg.animate([{opacity:1},{opacity:0}],{duration:620,easing:'ease-in',fill:'forwards'});
+  }
+  addEventListener('keydown',kd);
+  ov.addEventListener('click',e=>{if(e.target.closest('.fxx')||!e.target.closest('.fxc'))close()});
+  // страница под карточкой не листается; внутри карточки только если контент реально длиннее
+  const blk=e=>{const s=e.target.closest&&e.target.closest('.fxb');if(!(s&&s.scrollHeight>s.clientHeight+1))e.preventDefault()};
+  ov.addEventListener('touchmove',e=>{e.stopPropagation();blk(e)},{passive:false});
+  ov.addEventListener('wheel',blk,{passive:false});
+  ['touchstart','touchend'].forEach(t=>ov.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
 }
 document.addEventListener('click',e=>{const r=e.target.closest('.row[data-r]');if(r&&!r.closest('.fxov'))openSheet(r)});
 
