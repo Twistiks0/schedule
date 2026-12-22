@@ -90,6 +90,29 @@ main{position:relative;z-index:1}nav{z-index:2}
 #hap{position:fixed;top:-99px;left:0;opacity:0;pointer-events:none}
 nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
+/* плашка «сейчас / дальше»: кольцо + стопка, цвет по предмету */
+.status.tint{background:linear-gradient(135deg,hsl(var(--h) 68% 44%),hsl(calc(var(--h) + 40) 70% 32%));--fx1:hsla(calc(var(--h) - 30),100%,75%,.35);--fx2:hsla(calc(var(--h) + 70),80%,28%,.5);--fx3:hsla(var(--h),100%,80%,.3)}
+.stack{margin-top:12px}
+.stack .status{margin:0;border-radius:20px}
+.stack.two{cursor:pointer;-webkit-user-select:none;user-select:none}
+.status.nc{display:flex;align-items:center;gap:14px;padding:14px;position:relative;z-index:2;box-shadow:0 6px 18px hsla(var(--h),60%,30%,.3)}
+.ring{width:84px;height:84px;flex:none;display:grid;place-items:center}
+.ring>*{grid-area:1/1}
+.ring svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke:rgba(255,255,255,.25)}
+.ring .val{stroke:#fff;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--o)}
+.ring .val.grow{animation:ring .9s cubic-bezier(.32,.72,0,1)}
+@keyframes ring{from{stroke-dashoffset:100}}
+.status .ring div{text-align:center;line-height:1;opacity:1}
+.status .ring b{font-size:22px;font-variant-numeric:tabular-nums}
+.status .ring small{display:block;font-size:11px;font-weight:600;margin-top:3px;opacity:.85}
+.nc .txt{min-width:0;flex:1}
+.status .txt span{display:block;font-size:13px;font-weight:600}
+.status .txt b{font-size:18px;line-height:1.22;margin:3px 0}
+.status.back{display:block;margin:-10px 12px 0;padding:19px 14px 10px;border-radius:0 0 18px 18px;position:relative;z-index:1;filter:saturate(.85) brightness(.92)}
+.status.back span{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status.back b{font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.ring .val.grow{animation:none}}
 /* живой фон карточки идущей пары */
 :root{--fx1:rgba(255,255,255,.4);--fx2:rgba(0,45,180,.4);--fx3:rgba(130,210,255,.55);--glare:rgba(255,255,255,.32)}
 @media(prefers-color-scheme:dark){:root{--fx1:rgba(120,215,255,.4);--fx2:rgba(70,60,200,.55);--fx3:rgba(255,255,255,.18);--glare:rgba(255,255,255,.2)}}
@@ -200,21 +223,46 @@ const expired='<div class="card" style="margin-top:12px"><div class="empty">Ра
 const fx=()=>{const n=Date.now()/1000,d=T=>`animation-delay:-${(n%(2*T)).toFixed(2)}s`;
   return `<div class="fx"><i style="${d(11)}"></i><i style="${d(13)}"></i><i style="${d(9)}"></i><em style="animation-delay:-${(n%7).toFixed(2)}s"></em></div>`};
 const DEMO=/[?&]demo(&|=|$)/.test(location.search);
+let swapped=false,swapKey='';
 function todayView(now){
   if(over(now))return head(dateText(now),'Сегодня')+expired;
   const ses=inSession(now),list=dayList(now),m=now.getHours()*60+now.getMinutes();
   let h=head(`${dateText(now)} · ${weekNo(now)}-я неделя · ${dayLabel(now)}`,DAYS[now.getDay()]);
   const cur=list.find(l=>m>=mins(data.times[l.pair-1][0])&&m<mins(data.times[l.pair-1][1]));
   const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
-  const box=(a,b,live)=>`<div class="status${live?' live':''}">${live?fx():''}<span>${a}</span><b>${b}</b></div>`;
-  const nd=nextStudyDay(now);
-  const bar=()=>{const a=mins(data.times[cur.pair-1][0]),b=mins(data.times[cur.pair-1][1]),t=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-    const cls=grown?'':'grow';grown=true;
-    return `<div class="progress"><i class="${cls}" style="width:${((t-a)/(b-a)*100).toFixed(1)}%"></i></div>`};
-  if(DEMO)h+=box('Идёт: демо','До конца 42 мин<div class="progress"><i style="width:55%"></i></div>',true);
-  else if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar(),true);
-  else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
-  else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
+  const nd=nextStudyDay(now),t=m+now.getSeconds()/60;
+  const start=l=>mins(data.times[l.pair-1][0]),end=l=>mins(data.times[l.pair-1][1]);
+  const tint=l=>l?` tint" style="--h:${hue(l.subject)}`:'';
+  const info=l=>[l.room&&'ауд. '+l.room,short(l.teacher)].filter(Boolean).join(' · ');
+  const what=l=>l.kind?' · '+l.kind[0].toLowerCase():'';
+  // o: пара + подпись, время в кольце и его заполнение
+  const item=(l,isCur,label)=>{
+    if(isCur)return {l,label:label||'Идёт',sub:'до '+data.times[l.pair-1][1],left:end(l)-m,done:(t-start(l))/(end(l)-start(l))};
+    const prev=list.filter(x=>end(x)<=start(l)).pop(),from=prev?end(prev):start(l)-60;
+    return {l,label:label||'Дальше',sub:'в '+data.times[l.pair-1][0],left:start(l)-m,done:(t-from)/(start(l)-from)};
+  };
+  const front=o=>{
+    const big=o.left>=60?Math.floor(o.left/60)+':'+String(o.left%60).padStart(2,'0'):o.left;
+    const off=(100-Math.min(1,Math.max(0,o.done))*100).toFixed(1),cls=grown?'':' grow';grown=true;
+    return `<div class="status live nc${tint(o.l)}">${fx()}<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><circle class="val${cls}" cx="42" cy="42" r="36" pathLength="100" style="--o:${off}"/></svg><div><b>${big}</b><small>${o.left>=60?'ч:мин':'мин'}</small></div></div><div class="txt"><span>${o.label}${what(o.l)}</span><b>${o.l.subject}</b><span>${[o.sub,info(o.l)].filter(Boolean).join(' · ')}</span></div></div>`;
+  };
+  const back=o=>`<div class="status back${tint(o.l)}"><span>${o.label} · ${o.sub}${o.l.room?' · ауд. '+o.l.room:''}</span><b>${o.l.subject}</b></div>`;
+  let a=null,b=null;
+  if(DEMO){
+    const all=Object.values(data.groups[group]).flat(),x=all[0],y=all.find(l=>l.subject!==x.subject)||x;
+    a={l:x,label:'Идёт (демо)',sub:'до '+data.times[x.pair-1][1],left:42,done:.55};
+    b={l:y,label:'Дальше',sub:'в '+data.times[y.pair-1][0],left:57,done:.1};
+  }else if(cur){a=item(cur,true);if(nxt)b=item(nxt)}
+  else if(nxt){a=item(nxt,false,'Следующая');const after=list[list.indexOf(nxt)+1];if(after)b=item(after,false,'Потом')}
+  if(a){
+    const key=group+a.l.subject+a.l.pair;
+    if(key!==swapKey){swapKey=key;swapped=false}
+    const [f,s2]=swapped&&b?[b,a]:[a,b];
+    h+=`<div class="stack${b?' two':''}">${front(f)}${s2?back(s2):''}</div>`;
+  }else{
+    const l=nd&&dayList(nd)[0];
+    h+=`<div class="status${tint(l)}"><span>${list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет')}</span><b>${nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет'}</b></div>`;
+  }
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'',true);
   else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${dayLabel(nd)}</small></h2>`+card(dayList(nd),null,true);
   return h;
@@ -322,6 +370,14 @@ function openSheet(el){
   ov.addEventListener('wheel',blk,{passive:false});
   ['touchstart','touchend'].forEach(t=>ov.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
 }
+// тап по стопке меняет карточки местами
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.stack.two'))return;
+  swapped=!swapped;grown=false;buzz();render();
+  if(!calm()){const o={duration:380,easing:'cubic-bezier(.32,.72,0,1)'};
+    app.querySelector('.stack .nc').animate([{transform:'translateY(28px) scale(.93)',opacity:.4},{transform:'none',opacity:1}],o);
+    app.querySelector('.stack .back').animate([{transform:'translateY(-24px) scale(1.04)'},{transform:'none'}],o)}
+});
 document.addEventListener('click',e=>{const r=e.target.closest('.row[data-r]');if(r&&!r.closest('.fxov'))openSheet(r)});
 
 // анимация значка вкладки
