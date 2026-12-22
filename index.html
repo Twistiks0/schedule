@@ -111,6 +111,21 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 .head h1{line-height:40px;margin:0 0 10px}
 .head.stuck{background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 .5px 0 var(--line)}
 @media(prefers-reduced-motion:reduce){.head{transition:none}}
+/* разворот карточки */
+.row[data-r]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fxov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fxc{position:fixed;z-index:41;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.fxf{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:18px;overflow:hidden;background:var(--card)}
+.fxfr{display:flex;align-items:center}.fxfr .row{flex:1}
+.fxb{box-sizing:border-box;transform:rotateY(180deg);overflow:auto;padding:22px 18px 18px;border-top:4px solid var(--c)}
+.fxm{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;transform:none;inset:auto auto auto -9999px;max-height:none;overflow:visible}
+.fxb h3{margin:0 28px 6px 0;font-size:21px;line-height:1.2}
+.fxb .fb{display:inline-block;font-size:12px;font-weight:700;color:var(--c);margin-bottom:12px}
+.fxb .fg{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.fxb .fk{color:var(--sub)}.fxb .fv{font-weight:500}
+.fxb h4{margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:600}
+.fxb .fl{font-size:14px;line-height:1.5}
+.fxx{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--seg);color:var(--sub);text-align:center;line-height:27px;font-size:20px}
 </style>
 </head>
 <body>
@@ -141,6 +156,15 @@ const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dateText=d=>d.getDate()+' '+MONTHS[d.getMonth()];
 const dur=m=>m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';
 const over=d=>num(d)>iso(data.end);
+const STAFF='Анищенко Александр Сергеевич|Андилахай Александр Александрович|Бессонова Галина Павловна|Бороденко Людмила Николаевна|Бурлакова Галина Юрьевна|Бурлаков Виктор Иванович|Высоцкая Анна Витальевна|Гаврилова Виктория Григорьевна|Гусев Юрий Вячеславович|Захаренко Наталья Сергеевна|Зюзь Владимир Николаевич|Иванов Виталий Петрович|Королёв Владимир Петрович|Ковальчик Роман Владиславович|Лаврова Елена Владимировна|Литвиненко Ирина Федоровна|Малинов Владимир Леонидович|Матвиенко Владимир Николаевич|Мелихов Андрей Анатольевич|Макаренко Марина Васильевна|Пивень Наталья Николаевна|Присяжный Андрей Григорьевич|Сагиров Юрий Георгиевич|Сагирова Алина Спартаковна|Самотугин Сергей Савельевич|Сорочан Елена Николаевна|Ткаченко Владимир Борисович|Ходова Яна Александровна|Черната Татьяна Николаевна|Чигарев Валерий Васильевич|Якушина Анна Билаловна|Ярченко Юлия Витальевна|Акимова Любовь Григорьевна|Алексеева Виктория Анатольевна|Александрова Раиса Ананьевна|Алистратов Валерий Николаевич|Андилахай Владимир Александрович|Андросов Евгений Владимирович|Асаулюк Вячеслав Анатольевич|Безбородова Ольга Николаевна|Бондарь Владислав Иванович|Бочарова Елена Анатольевна|Бирюкова Светлана Валентиновна|Букина Мария Дмитриевна|Бутенко Татьяна Александровна|Буцукин Валерий Витальевич|Вальтер Галина Михайловна|Власов Валерий Тимофеевич|Волкова Марина Владимировна|Гайдукова Валерия Вадимовна|Голубков Сергей Петрович|Горбунова Иветта Юрьевна|Гришин Сергей Николаевич|Гутникова Алла Владимировна|Дацер Екатерина Сергеевна|Деревянко Тамара Антоновна|Дергаусов Михаил Михайлович|Евтушенко Наталия Ивановна|Зареченский Денис Александрович|Золоткова Дэнна Владимировна|Зусин Владимир Яковлевич|Иващенко Виктория Юрьевна|Ильященко Дмитрий Павлович|Исаенко Ольга Михайловна|Катрич Татьяна Ивановна|Кисляков Сергей Валерьевич|Кондрыкинский Сергей Владимирович|Кравченко Таисия Дмитриевна|Леонов Василий Васильевич|Лепорская Наталья Васильевна|Лухтура Федор Иванович|Макуров Сергей Леонидович|Максутова Людмила Витальевна|Малинов Леонид Соломонович|Манойлов Анатолий Михайлович|Маматова Лейла Шамильевна|Махинько Виктория Яновна|Медведева Татьяна Владимировна|Медведовская Ольга Владимировна|Мироненко Дмитрий Сергеевич|Михно Наталья Анатольевна|Музыка Инна Николаевна|Новак Галина Леонидовна|Новоселов Сергей Николаевич|Новоселова Наталья Николаевна|Носовская Оксана Борисовна|Овчарова Лидия Михайловна|Огородникова Людмила Ивановна|Омельченко Лариса Анатольевна|Онищенко Владислав Викторович|Павлюк Борис Александрович|Панина Наталия Юрьевна|Пестунова Наталья Александровна|Пискулёва Илона Владимировна|Плохих Петр Андреевич|Покатович Ирина Владимировна|Потапова Наталия Николаевна|Потлов Виталий Александрович|Приходько Пётр Ефимович|Псарева Ирина Сергеевна|Пташко Владимир Сергеевич|Радионенко Александр Васильевич|Романов Олег Иванович|Рудь Анатолий Геннадиевич|Рябикина Марина Анатольевна|Серебряков Виктор Анатольевич|Серенко Валерий Александрович|Семкова Лилия Вячеславовна|Скляренко Виктор Рамэссович|Соколова Наталия Викторовна|Суприган Анастасия Александровна|Таиров Владимир Петрович|Тигранян Валерик Саакович|Тищенко Лилия Валериевна|Ткачев Ростислав Олегович|Тютюнников Владимир Иванович|Федун Виктор Иванович|Хаджинов Александр Сергеевич|Хильперт Ксения Анатольевна|Чича Александр Витальевич|Шестаков Владимир Ильич|Ширяев Александр Владимирович|Шмачкова Ольга Николаевна|Шульга Даниил Петрович|Ялына Роман Анатольевич'.split('|');
+let ROWS=[];
+const ye=s=>s.toLowerCase().replace(/ё/g,'е');
+function fullName(t){
+  const m=/^([А-Яа-яЁё-]+)\.?\s*((?:[А-ЯЁ]\.?\s*){0,2})$/.exec((t||'').trim());if(!m)return '';
+  const ini=(m[2].match(/[А-ЯЁ]/g)||[]).map(ye),sn=ye(m[1]);
+  const c=STAFF.filter(n=>{const p=n.split(' ');return ye(p[0])===sn&&ini.every((x,i)=>p[i+1]&&ye(p[i+1][0])===x)});
+  return c.length===1?c[0]:'';
+}
 const session=()=>(data.session||{})[group]||[];
 // с первого по последний день сессии обычных пар нет
 const inSession=d=>{const l=session();return !!l.length&&num(d)>=iso(l[0].date)&&num(d)<=iso(l[l.length-1].date)};
@@ -153,7 +177,7 @@ function nextStudyDay(from){
 }
 function row(l,state){
   const [a,b]=data.times[l.pair-1];
-  return `<div class="row ${state||''}" style="--c:hsl(${hue(l.subject)} 65% 52%)"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
+  return `<div class="row ${state||''}" data-r="${ROWS.push(l)-1}" style="--c:hsl(${hue(l.subject)} 65% 52%)"><div class="time"><small>${['I','II','III','IV','V'][l.pair-1]} пара</small>${a}<i>${b}</i></div><div class="info"><div class="name">${l.subject}</div>
   <div class="meta">${tab==='week'&&l.week!=='both'?`<span class="wk ${l.week}">${l.week==='even'?'чёт':'нечет'}</span>`:''}${l.kind?`<span class="wk ${l.kind[1]}">${l.kind[0]}</span>`:''}${l.type?`<span class="tag">${l.type}</span>`:''}${[l.teacher,l.room&&'ауд. '+l.room].filter(Boolean).join(' · ')}</div></div></div>`;
 }
 const gapOf=(a,b)=>a&&b.pair-a.pair>1?mins(data.times[b.pair-1][0])-mins(data.times[a.pair-1][1]):0;
@@ -222,6 +246,7 @@ function render(){
   if(!data)return;
   if(!data.groups[group])group=Object.keys(data.groups)[0];
   const y=scrollY;
+  ROWS=[];
   document.body.className=tab;
   app.innerHTML=VIEWS[tab](new Date());
   if(scrollY!==y)scrollTo(0,y);
@@ -230,6 +255,58 @@ function render(){
 }
 function hdUpd(){const h=app.querySelector('.head');if(h)h.classList.toggle('stuck',scrollY>2)}
 addEventListener('scroll',()=>requestAnimationFrame(hdUpd),{passive:true});
+const KT={'лек':'Лекция','пр':'Практика','лр':'Лабораторная'},SH=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+function back(l){
+  const [a,b]=data.times[l.pair-1],ty=l.kind?l.kind[0]:(l.type||'').split('+').map(x=>KT[x]||x).join(' + ');
+  const fn=l.teacher&&(fullName(l.teacher)||l.teacher);
+  const F=(k,v)=>v?`<div class="fk">${k}</div><div class="fv">${v}</div>`:'';
+  let when='';
+  if(l.date){const [y,mo,d]=l.date.split('-'),dt=new Date(+y,mo-1,+d);when=DAYS[dt.getDay()]+', '+dateText(dt)}
+  const wk=l.date?'':l.week==='even'?'Чётные недели':l.week==='odd'?'Нечётные недели':'Каждую неделю';
+  const g=data.groups[group],ls=[];
+  for(const wd of Object.keys(g))for(const x of g[wd])if(x.subject===l.subject&&x!==l){
+    const [p,q]=data.times[x.pair-1];
+    ls.push([SH[wd],x.week==='even'?'чёт':x.week==='odd'?'нечет':'',p+'–'+q,x.type,x.room&&'ауд. '+x.room,x.teacher].filter(Boolean).join(' · '));
+  }
+  const ss=session().filter(e=>e.subject===l.subject&&!(e.date===l.date&&e.pair===l.pair)).map(e=>{
+    const [y,mo,d]=e.date.split('-'),[p,q]=data.times[e.pair-1];
+    return [KIND[e.type][0],dateText(new Date(+y,mo-1,+d)),p+'–'+q,e.room&&'ауд. '+e.room].filter(Boolean).join(' · ');
+  });
+  return `<div class="fxx" role="button" aria-label="Закрыть">×</div><h3>${l.subject}</h3>${ty?`<div class="fb">${ty}</div>`:''}
+  <div class="fg">${F('Когда',when)}${F('Время',`${a}–${b} · ${['I','II','III','IV','V'][l.pair-1]} пара`)}${F('Неделя',wk)}${F('Аудитория',l.room)}${F('Преподаватель',fn)}</div>
+  ${ls.length?`<h4>Ещё по предмету</h4><div class="fl">${ls.join('<br>')}</div>`:''}${ss.length?`<h4>Сессия</h4><div class="fl">${ss.join('<br>')}</div>`:''}`;
+}
+function openSheet(el){
+  const l=ROWS[+el.dataset.r];if(!l||document.querySelector('.fxov'))return;
+  buzz();
+  const R=el.getBoundingClientRect(),W=Math.min(innerWidth-32,400),st=`--c:hsl(${hue(l.subject)} 65% 52%)`,html=back(l);
+  const m=document.createElement('div');m.className='fxb fxm';m.style.cssText=`width:${W}px;${st}`;m.innerHTML=html;document.body.appendChild(m);
+  const H=Math.min(m.offsetHeight,innerHeight*.82);m.remove();
+  const ov=document.createElement('div');ov.className='fxov';
+  const c=document.createElement('div');c.className='fxc';
+  c.style.cssText=`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;${st}`;
+  c.innerHTML=`<div class="fxf fxfr">${el.outerHTML}</div><div class="fxf fxb">${html}</div>`;
+  ov.appendChild(c);document.body.appendChild(ov);el.style.visibility='hidden';
+  const to={left:(innerWidth-W)/2+'px',top:(innerHeight-H)/2+'px',width:W+'px',height:H+'px'},P='perspective(1100px) rotateY(';
+  let an=null,shut=0;
+  if(calm()){Object.assign(c.style,to);c.style.transform=P+'180deg)'}
+  else{
+    an=c.animate([{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px',transform:P+'0deg)'},{...to,transform:P+'180deg)'}],{duration:650,easing:IOS,fill:'forwards'});
+    ov.animate([{opacity:0},{opacity:1}],{duration:300,fill:'backwards'});
+  }
+  const done=()=>{ov.remove();el.style.visibility=''};
+  const close=()=>{
+    if(shut)return;shut=1;buzz();
+    if(!an)return done();
+    an.reverse();an.onfinish=done;
+    ov.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'});
+  };
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.fxx'))close()});
+  ['touchstart','touchmove','touchend'].forEach(t=>ov.addEventListener(t,e=>{e.stopPropagation();if(t==='touchmove'&&!e.target.closest('.fxb'))e.preventDefault()},{passive:false}));
+  addEventListener('keydown',function k(e){if(e.key==='Escape'){close();removeEventListener('keydown',k)}});
+}
+document.addEventListener('click',e=>{const r=e.target.closest('.row[data-r]');if(r&&!r.closest('.fxov'))openSheet(r)});
+
 // анимация значка вкладки
 function play(name){
   const b=document.querySelector(`nav [data-tab="${name}"]`);
