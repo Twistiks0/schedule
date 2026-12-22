@@ -135,42 +135,6 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 .fxb .fi em{font-style:normal;color:var(--sub);font-size:13px}
 .fxb .fi small{grid-column:2/4;color:var(--sub);font-size:13px}
 .fxx{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--seg);color:var(--sub);text-align:center;line-height:27px;font-size:20px}
-
-/* liquid glass */
-:root{--glass:rgba(255,255,255,.52);--glass2:rgba(255,255,255,.72);--glass3:rgba(250,252,255,.88);--gb:rgba(255,255,255,.7);--hi:rgba(255,255,255,.9);--gsh:0 10px 32px rgba(50,70,130,.14);--soft:rgba(255,255,255,.6)}
-@media(prefers-color-scheme:dark){:root{--glass:rgba(58,58,68,.46);--glass2:rgba(40,40,48,.7);--glass3:rgba(38,38,46,.9);--gb:rgba(255,255,255,.16);--hi:rgba(255,255,255,.22);--gsh:0 10px 32px rgba(0,0,0,.45);--soft:rgba(255,255,255,.13)}}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 38% at 12% 0%,rgba(0,122,255,.30),transparent 72%),radial-gradient(48% 34% at 100% 22%,rgba(175,82,222,.24),transparent 72%),radial-gradient(60% 38% at 0% 68%,rgba(52,199,89,.17),transparent 72%),radial-gradient(52% 40% at 100% 100%,rgba(255,149,0,.20),transparent 72%)}
-@media(prefers-color-scheme:dark){body::before{background:radial-gradient(60% 38% at 12% 0%,rgba(10,132,255,.34),transparent 72%),radial-gradient(48% 34% at 100% 22%,rgba(120,60,200,.30),transparent 72%),radial-gradient(60% 38% at 0% 68%,rgba(30,160,90,.20),transparent 72%),radial-gradient(52% 40% at 100% 100%,rgba(220,110,20,.22),transparent 72%)}}
-main{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
-.card{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-radius:24px;box-shadow:inset 0 0 0 .5px var(--gb),inset 0 1px 0 var(--hi),var(--gsh)}
-.gap{background:rgba(120,120,128,.1)}
-.seg{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--gb),inset 0 1px 0 var(--hi);border-radius:14px;padding:3px}
-.seg button{border-radius:11px}
-.pill{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:11px;background:var(--hi);box-shadow:0 2px 8px rgba(0,0,0,.12),inset 0 0 0 .5px var(--gb)}
-.head.stuck{background:var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 -.5px 0 var(--gb),0 8px 24px rgba(0,0,0,.07);border-radius:0 0 24px 24px}
-nav{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 10px);margin:0 auto;max-width:440px;padding:5px;gap:2px;border:0;border-radius:32px;background:var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 0 0 .5px var(--gb),inset 0 1px 0 var(--hi),0 14px 36px rgba(0,0,0,.18)}
-nav button{border-radius:26px;padding:8px 0 6px;transition:background-color .35s}
-nav button[aria-pressed=true]{background:var(--soft)}
-/* Live Activity */
-.la{position:relative;overflow:hidden;isolation:isolate;margin-top:12px;padding:14px 16px;border-radius:28px;background:linear-gradient(145deg,var(--glass2),var(--glass));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 0 0 .5px var(--gb),inset 0 1px 0 var(--hi),var(--gsh);--c:hsl(var(--h) 65% 52%);--fx1:hsl(var(--h) 90% 65%/.35);--fx2:hsl(var(--h) 80% 45%/.28);--fx3:hsl(var(--h) 100% 75%/.3);--glare:rgba(255,255,255,.35)}
-.la>:not(.fx){position:relative;z-index:1}
-.la-top{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--sub)}
-.la-top b{margin-left:auto;font-size:13px;letter-spacing:0;text-transform:none;color:var(--text);font-variant-numeric:tabular-nums}
-.ld{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
-.la.live .ld{animation:ping 1.8s ease-out infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 hsl(var(--h) 70% 52%/.55)}80%,100%{box-shadow:0 0 0 9px hsl(var(--h) 70% 52%/0)}}
-.la-main{font-size:21px;font-weight:700;line-height:1.2;margin-top:8px}
-.la-sub{font-size:14px;color:var(--sub);margin-top:3px}
-.la .progress{background:hsl(var(--h) 50% 50%/.2);margin-top:12px}
-.la .progress i{background:var(--c)}
-.la-next{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding-top:10px;border-top:.5px solid var(--line);font-size:14px}
-.la-next span{flex:none;color:var(--sub);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
-.la-next em{flex:1;min-width:0;font-style:normal;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.la-next b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){.la.live .ld{animation:none}}
-/* стекло у перевёрнутой карточки */
-.fxfr{background:var(--glass);box-shadow:inset 0 0 0 .5px var(--gb),inset 0 1px 0 var(--hi)}
-.fxf.fxb{background:var(--glass3);box-shadow:inset 0 0 0 .5px var(--gb),inset 0 1px 0 var(--hi)}
 </style>
 </head>
 <body>
@@ -199,7 +163,7 @@ const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const lessons=(wd,p)=>(data.groups[group][wd]||[]).filter(l=>l.week==='both'||l.week===p);
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dateText=d=>d.getDate()+' '+MONTHS[d.getMonth()];
-const dur=m=>m>=60?Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':''):m+' мин';
+const dur=m=>m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';
 const over=d=>num(d)>iso(data.end);
 const STAFF='Анищенко Александр Сергеевич|Андилахай Александр Александрович|Бессонова Галина Павловна|Бороденко Людмила Николаевна|Бурлакова Галина Юрьевна|Бурлаков Виктор Иванович|Высоцкая Анна Витальевна|Гаврилова Виктория Григорьевна|Гусев Юрий Вячеславович|Захаренко Наталья Сергеевна|Зюзь Владимир Николаевич|Иванов Виталий Петрович|Королёв Владимир Петрович|Ковальчик Роман Владиславович|Лаврова Елена Владимировна|Литвиненко Ирина Федоровна|Малинов Владимир Леонидович|Матвиенко Владимир Николаевич|Мелихов Андрей Анатольевич|Макаренко Марина Васильевна|Пивень Наталья Николаевна|Присяжный Андрей Григорьевич|Сагиров Юрий Георгиевич|Сагирова Алина Спартаковна|Самотугин Сергей Савельевич|Сорочан Елена Николаевна|Ткаченко Владимир Борисович|Ходова Яна Александровна|Черната Татьяна Николаевна|Чигарев Валерий Васильевич|Якушина Анна Билаловна|Ярченко Юлия Витальевна|Акимова Любовь Григорьевна|Алексеева Виктория Анатольевна|Александрова Раиса Ананьевна|Алистратов Валерий Николаевич|Андилахай Владимир Александрович|Андросов Евгений Владимирович|Асаулюк Вячеслав Анатольевич|Безбородова Ольга Николаевна|Бондарь Владислав Иванович|Бочарова Елена Анатольевна|Бирюкова Светлана Валентиновна|Букина Мария Дмитриевна|Бутенко Татьяна Александровна|Буцукин Валерий Витальевич|Вальтер Галина Михайловна|Власов Валерий Тимофеевич|Волкова Марина Владимировна|Гайдукова Валерия Вадимовна|Голубков Сергей Петрович|Горбунова Иветта Юрьевна|Гришин Сергей Николаевич|Гутникова Алла Владимировна|Дацер Екатерина Сергеевна|Деревянко Тамара Антоновна|Дергаусов Михаил Михайлович|Евтушенко Наталия Ивановна|Зареченский Денис Александрович|Золоткова Дэнна Владимировна|Зусин Владимир Яковлевич|Иващенко Виктория Юрьевна|Ильященко Дмитрий Павлович|Исаенко Ольга Михайловна|Катрич Татьяна Ивановна|Кисляков Сергей Валерьевич|Кондрыкинский Сергей Владимирович|Кравченко Таисия Дмитриевна|Леонов Василий Васильевич|Лепорская Наталья Васильевна|Лухтура Федор Иванович|Макуров Сергей Леонидович|Максутова Людмила Витальевна|Малинов Леонид Соломонович|Манойлов Анатолий Михайлович|Маматова Лейла Шамильевна|Махинько Виктория Яновна|Медведева Татьяна Владимировна|Медведовская Ольга Владимировна|Мироненко Дмитрий Сергеевич|Михно Наталья Анатольевна|Музыка Инна Николаевна|Новак Галина Леонидовна|Новоселов Сергей Николаевич|Новоселова Наталья Николаевна|Носовская Оксана Борисовна|Овчарова Лидия Михайловна|Огородникова Людмила Ивановна|Омельченко Лариса Анатольевна|Онищенко Владислав Викторович|Павлюк Борис Александрович|Панина Наталия Юрьевна|Пестунова Наталья Александровна|Пискулёва Илона Владимировна|Плохих Петр Андреевич|Покатович Ирина Владимировна|Потапова Наталия Николаевна|Потлов Виталий Александрович|Приходько Пётр Ефимович|Псарева Ирина Сергеевна|Пташко Владимир Сергеевич|Радионенко Александр Васильевич|Романов Олег Иванович|Рудь Анатолий Геннадиевич|Рябикина Марина Анатольевна|Серебряков Виктор Анатольевич|Серенко Валерий Александрович|Семкова Лилия Вячеславовна|Скляренко Виктор Рамэссович|Соколова Наталия Викторовна|Суприган Анастасия Александровна|Таиров Владимир Петрович|Тигранян Валерик Саакович|Тищенко Лилия Валериевна|Ткачев Ростислав Олегович|Тютюнников Владимир Иванович|Федун Виктор Иванович|Хаджинов Александр Сергеевич|Хильперт Ксения Анатольевна|Чича Александр Витальевич|Шестаков Владимир Ильич|Ширяев Александр Владимирович|Шмачкова Ольга Николаевна|Шульга Даниил Петрович|Ялына Роман Анатольевич'.split('|');
 let ROWS=[];
@@ -236,31 +200,21 @@ const expired='<div class="card" style="margin-top:12px"><div class="empty">Ра
 const fx=()=>{const n=Date.now()/1000,d=T=>`animation-delay:-${(n%(2*T)).toFixed(2)}s`;
   return `<div class="fx"><i style="${d(11)}"></i><i style="${d(13)}"></i><i style="${d(9)}"></i><em style="animation-delay:-${(n%7).toFixed(2)}s"></em></div>`};
 const DEMO=/[?&]demo(&|=|$)/.test(location.search);
-// плашка в стиле Live Activity: o={k,when,main,sub,bar,next:[метка,что,когда],h:оттенок,live}
-const LA=o=>`<div class="la${o.live?' live':''}" style="--h:${o.h==null?211:o.h}">${o.live?fx():''}<div class="la-top"><i class="ld"></i>${o.k}${o.when?`<b>${o.when}</b>`:''}</div><div class="la-main">${o.main}</div>${o.sub?`<div class="la-sub">${o.sub}</div>`:''}${o.bar||''}${o.next?`<div class="la-next"><span>${o.next[0]}</span><em>${o.next[1]}</em><b>${o.next[2]}</b></div>`:''}</div>`;
 function todayView(now){
   if(over(now))return head(dateText(now),'Сегодня')+expired;
   const ses=inSession(now),list=dayList(now),m=now.getHours()*60+now.getMinutes();
   let h=head(`${dateText(now)} · ${weekNo(now)}-я неделя · ${dayLabel(now)}`,DAYS[now.getDay()]);
   const cur=list.find(l=>m>=mins(data.times[l.pair-1][0])&&m<mins(data.times[l.pair-1][1]));
   const nxt=list.find(l=>m<mins(data.times[l.pair-1][0]));
+  const box=(a,b,live)=>`<div class="status${live?' live':''}">${live?fx():''}<span>${a}</span><b>${b}</b></div>`;
   const nd=nextStudyDay(now);
   const bar=()=>{const a=mins(data.times[cur.pair-1][0]),b=mins(data.times[cur.pair-1][1]),t=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
     const cls=grown?'':'grow';grown=true;
     return `<div class="progress"><i class="${cls}" style="width:${((t-a)/(b-a)*100).toFixed(1)}%"></i></div>`};
-  const st=l=>mins(data.times[l.pair-1][0]),en=l=>mins(data.times[l.pair-1][1]);
-  const nm=l=>(l.kind?l.kind[0]+' · ':'')+l.subject,subOf=l=>[l.type,l.room&&'ауд. '+l.room,short(l.teacher)].filter(Boolean).join(' · ');
-  const later=a=>list.find(l=>l.pair>a.pair);
-  const nl=(l,lb)=>l?[lb,nm(l)+(l.room?' · '+l.room:''),'через '+dur(st(l)-m)]:null;
-  let dn=null;const f=nd&&dayList(nd)[0];
-  if(f){const t=new Date(nd.getFullYear(),nd.getMonth(),nd.getDate(),0,st(f)),dm=Math.round((t-now)/60000);
-    dn={f,w:(num(nd)-num(now)===1?'завтра':DAYS[nd.getDay()].toLowerCase())+', '+data.times[f.pair-1][0],when:'через '+(dm<1440?dur(dm):Math.round(dm/1440)+' дн.')}}
-  let o;
-  if(DEMO)o={k:'Идёт сейчас',live:1,h:200,when:'ещё 42 мин',main:'Демо',bar:'<div class="progress"><i style="width:55%"></i></div>',next:['Дальше','Демо 2','через 1 ч 20 мин']};
-  else if(cur)o={k:cur.kind?'Идёт: '+cur.kind[0].toLowerCase():'Идёт сейчас',live:1,h:hue(cur.subject),when:'ещё '+dur(en(cur)-m),main:cur.subject,sub:subOf(cur),bar:bar(),next:nl(later(cur),'Дальше')||(dn&&['Дальше',dn.w+' · '+nm(dn.f),dn.when])};
-  else if(nxt)o={k:nxt.kind?'Дальше: '+nxt.kind[0].toLowerCase():'Следующая пара',h:hue(nxt.subject),when:'через '+dur(st(nxt)-m),main:nxt.subject,sub:subOf(nxt),next:nl(later(nxt),'Потом')};
-  else o={k:list.length?(ses?'На сегодня всё':'Пары закончились'):(ses?'По сессии пусто':'Сегодня пар нет'),h:dn?hue(dn.f.subject):211,when:dn?dn.when:'',main:dn?nm(dn.f):'Дальше расписания нет',sub:dn?'Дальше: '+dn.w+' · '+subOf(dn.f):''};
-  h+=LA(o);
+  if(DEMO)h+=box('Идёт: демо','До конца 42 мин<div class="progress"><i style="width:55%"></i></div>',true);
+  else if(cur)h+=box('Идёт: '+(cur.kind?cur.kind[0].toLowerCase()+' · ':'')+cur.subject,'До конца '+dur(mins(data.times[cur.pair-1][1])-m)+bar(),true);
+  else if(nxt)h+=box((nxt.kind?'Следующее: '+nxt.kind[0].toLowerCase()+' · ':'Следующая: ')+nxt.subject,'Через '+dur(mins(data.times[nxt.pair-1][0])-m));
+  else h+=box(list.length?(ses?'На сегодня всё':'Пары на сегодня закончились'):(ses?'Сегодня по сессии ничего нет':'Сегодня пар нет'),nd?`Дальше: ${DAYS[nd.getDay()].toLowerCase()}, ${dateText(nd)}`:'Дальше расписания нет');
   if(list.length)h+='<h2>Сегодня</h2>'+card(list,l=>l===cur?'now':m>=mins(data.times[l.pair-1][1])?'done':'',true);
   else if(nd)h+=`<h2>${DAYS[nd.getDay()]} <small>${dateText(nd)} · ${dayLabel(nd)}</small></h2>`+card(dayList(nd),null,true);
   return h;
@@ -288,10 +242,8 @@ function sessionView(now){
   const next=list.find(e=>!passed(e));
   let h=head('Зима 2026–2027','Сессия');
   if(!list.length)return h+'<div class="card" style="margin-top:12px"><div class="empty">Расписания сессии нет</div></div>';
-  const evw=e=>{const dd=iso(e.date)-today;if(dd===0){const s0=mins(data.times[e.pair-1][0]);return m>=s0?'ещё '+dur(mins(data.times[e.pair-1][1])-m):'через '+dur(s0-m)}return until(dd)};
-  const evt=e=>{const [y,mo,d]=e.date.split('-'),[p,q]=data.times[e.pair-1];return dateText(new Date(+y,mo-1,+d))+' · '+p+'–'+q};
-  const rest=list.filter(e=>!passed(e)),e1=rest[1];
-  h+=LA(next?{k:KIND[next.type][0],live:iso(next.date)===today&&m>=mins(data.times[next.pair-1][0]),h:hue(next.subject),when:evw(next),main:next.subject,sub:[evt(next),next.room&&'ауд. '+next.room,short(next.teacher)].filter(Boolean).join(' · '),next:e1?['Потом',KIND[e1.type][0]+' · '+e1.subject,evw(e1)]:null}:{k:'Сессия',main:'Позади'});
+  h+=next?`<div class="status"><span>Ближайшее: ${KIND[next.type][0].toLowerCase()} · ${next.subject}</span><b>${until(iso(next.date)-today).replace(/^./,c=>c.toUpperCase())}</b></div>`
+    :'<div class="status"><b>Сессия позади</b></div>';
   for(const date of [...new Set(list.map(e=>e.date))]){
     const [y,mo,d]=date.split('-'),day=new Date(+y,mo-1,+d),left=iso(date)-today;
     h+=`<h2>${DAYS[day.getDay()]} <small>${dateText(day)}${left>=0?' · '+until(left):''}</small></h2><div class="card">`+
@@ -382,8 +334,8 @@ const IOS='cubic-bezier(.32,.72,0,1)';
 // карточки выезжают друг за другом; только при входе, при смене группы и первой загрузке, не при обычном обновлении
 function enter(soft){
   if(calm())return;
-  if(soft)return app.querySelectorAll('.la,h2,.card').forEach(el=>el.animate([{opacity:.35},{opacity:1}],{duration:260,easing:'ease-out'}));
-  [...app.querySelectorAll('.la,h2,.card')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:480,delay:Math.min(i,9)*45,easing:IOS,fill:'backwards'}));
+  if(soft)return app.querySelectorAll('.status,h2,.card').forEach(el=>el.animate([{opacity:.35},{opacity:1}],{duration:260,easing:'ease-out'}));
+  [...app.querySelectorAll('.status,h2,.card')].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:480,delay:Math.min(i,9)*45,easing:IOS,fill:'backwards'}));
 }
 function show(next,skip){
   if(!data||next===tab)return;
