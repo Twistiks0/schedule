@@ -109,6 +109,9 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 .status .ring b{font-size:22px;font-variant-numeric:tabular-nums}
 .status .ring small{display:block;font-size:11px;font-weight:600;margin-top:3px;opacity:.85}
 .nc .txt{min-width:0;flex:1}
+.ring circle.sg{stroke-linecap:butt}.ring circle.sg.on{stroke:#fff}.ring circle.sg.next{stroke:#fff;animation:blink 1.8s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.ring circle.sg.next{animation:none}}
 .status .txt span{display:block;font-size:13px;font-weight:600}
 .status .txt b{font-size:18px;line-height:1.22;margin:3px 0}
 .status.back{display:block;margin:-10px 12px 0;padding:19px 14px 10px;border-radius:0 0 18px 18px;position:relative;z-index:1;filter:saturate(.85) brightness(.92)}
@@ -292,8 +295,21 @@ function sessionView(now){
   const next=list.find(e=>!passed(e));
   let h=head('Зима 2026–2027','Сессия');
   if(!list.length)return h+'<div class="card" style="margin-top:12px"><div class="empty">Расписания сессии нет</div></div>';
-  h+=next?`<div class="status"><span>Ближайшее: ${KIND[next.type][0].toLowerCase()} · ${next.subject}</span><b>${until(iso(next.date)-today).replace(/^./,c=>c.toUpperCase())}</b></div>`
-    :'<div class="status"><b>Сессия позади</b></div>';
+  if(next){
+    // кольцо по числу экзаменов и зачётов: сданные закрашены, ближайший мигает
+    const i0=list.indexOf(next),n=list.length,len=100/n;
+    const ring=i=>list.map((e,j)=>`<circle class="sg${j<i0?' on':j===i?' next':''}" cx="42" cy="42" r="36" pathLength="100" stroke-dasharray="${(len-2).toFixed(2)} ${(102-len).toFixed(2)}" stroke-dashoffset="${(-j*len).toFixed(2)}"/>`).join('');
+    const when=e=>{const [y,mo,d]=e.date.split('-');return `${dateText(new Date(+y,mo-1,+d))} в ${data.times[e.pair-1][0]}`};
+    const vars=e=>`--h:${hue(e.subject)};--d:-${(Date.now()/1000%18).toFixed(2)}s`;
+    const front=(e,label)=>{const left=iso(e.date)-today;
+      return `<div class="status live nc tint" style="${vars(e)}">${fx()}<div class="ring"><svg viewBox="0 0 84 84">${ring(list.indexOf(e))}</svg><div><b>${left||data.times[e.pair-1][0]}</b><small>${left?plural(left):'сегодня'}</small></div></div><div class="txt"><span>${label} · ${KIND[e.type][0].toLowerCase()}</span><b>${e.subject}</b><span>${[when(e),e.room&&'ауд. '+e.room].filter(Boolean).join(' · ')}</span></div></div>`};
+    const back=(e,label)=>`<div class="status back tint" style="${vars(e)}"><span>${label} · ${when(e)}</span><b>${e.subject}</b></div>`;
+    const key='s'+group+next.subject+next.date;
+    if(key!==swapKey){swapKey=key;swapped=false}
+    let a=[next,'Ближайшее'],b=list[i0+1]&&[list[i0+1],'Потом'];
+    if(swapped&&b)[a,b]=[b,a];
+    h+=`<div class="stack${b?' two':''}">${front(...a)}${b?back(...b):''}</div>`;
+  }else h+='<div class="status"><b>Сессия позади</b></div>';
   for(const date of [...new Set(list.map(e=>e.date))]){
     const [y,mo,d]=date.split('-'),day=new Date(+y,mo-1,+d),left=iso(date)-today;
     h+=`<h2>${DAYS[day.getDay()]} <small>${dateText(day)}${left>=0?' · '+until(left):''}</small></h2><div class="card">`+
