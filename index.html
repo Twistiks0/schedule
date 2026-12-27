@@ -332,9 +332,15 @@ function render(){
 function hdUpd(){const h=app.querySelector('.head');if(h)h.classList.toggle('stuck',scrollY>2)}
 addEventListener('scroll',()=>requestAnimationFrame(hdUpd),{passive:true});
 const KT={'лек':'Лекция','пр':'Практика','лр':'Лабораторная'},SH=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const DETAIL_STAFF=new Map([
+  ['Иванов Г.А.','Иванов Григорий Александрович'],
+  ['Лифшиц А.В.','Лифшиц Александр Викторович'],
+  ['Полищук А.А.','Полищук Артём Александрович'],
+  ['Цараков','Цараков А.Х.'],
+]);
 function back(l){
   const [a,b]=data.times[l.pair-1],R=['I','II','III','IV','V'][l.pair-1]+' пара',ty=l.kind?l.kind[0]:(l.type||'').split('+').map(x=>KT[x]||x).join(' + ');
-  const fn=l.teacher&&(fullName(l.teacher)||l.teacher),dm=d=>{const [y,mo,dd]=d.split('-');return new Date(+y,mo-1,+dd)};
+  const fn=l.teacher&&(DETAIL_STAFF.get(l.teacher)||fullName(l.teacher)||l.teacher),dm=d=>{const [y,mo,dd]=d.split('-');return new Date(+y,mo-1,+dd)};
   const wk=l.week==='even'?'чётные недели':l.week==='odd'?'нечётные недели':'каждую неделю';
   const t1=l.date?`<div><span>Когда</span><b>${SH[dm(l.date).getDay()]}, ${dateText(dm(l.date))}</b><i>${a}–${b} · ${R}</i></div>`
                :`<div><span>Время</span><b>${a}–${b}</b><i>${R} · ${wk}</i></div>`;
