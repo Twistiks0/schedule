@@ -136,12 +136,7 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 .head .over{line-height:16px}
 .head h1{line-height:40px;margin:0 0 10px}
 .head.stuck{background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 .5px 0 var(--line)}
-.week-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.week-head h1{margin-bottom:0}
-.group-picker{position:relative;flex:none}
-.group-picker::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.group-picker select{appearance:none;min-height:44px;padding:0 31px 0 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.group-picker select:focus-visible,nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(min-width:960px){
   main{max-width:720px;padding:80px 24px 40px}
   body.week main,#ghost.week main{max-width:1480px}
@@ -149,7 +144,7 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
   .head .seg{max-width:340px}
   nav{top:0;bottom:auto;height:56px;align-items:center;gap:4px;padding:0 24px;border-top:0;border-bottom:1px solid var(--line)}
   nav button{display:flex;flex:none;align-items:center;gap:8px;padding:7px 14px;font-size:14px;border-radius:10px}
-  nav button:hover,.group-picker select:hover{background:var(--seg)}
+  nav button:hover{background:var(--seg)}
   nav button[aria-pressed=true]{background:var(--seg)}
   nav svg{width:20px;height:20px;margin:0}
   .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
@@ -245,7 +240,6 @@ const gapOf=(a,b)=>a&&b.pair-a.pair>1?mins(data.times[b.pair-1][0])-mins(data.ti
 const card=(list,state,gaps)=>`<div class="card">${list.length?list.map((l,i)=>{const g=gaps?gapOf(list[i-1],l):0;return (g>0?`<div class="gap">Окно · ${dur(g)}</div>`:'')+row(l,state&&state(l))}).join(''):'<div class="empty">Пар нет</div>'}</div>`;
 const seg=(key,items,on)=>`<div class="seg" style="--n:${items.length};--i:${items.findIndex(x=>x[0]===on)}"><span class="pill"></span>${items.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div>`;
 const head=(sub,title)=>`<div class="head"><div class="over">${sub}</div><h1>${title}</h1>`+seg('group',Object.keys(data.groups).map(g=>[g,g]),group)+'</div>';
-const weekHead=sub=>`<div class="head week-head"><div><div class="over">${sub}</div><h1>Неделя</h1></div><div class="group-picker"><select aria-label="Группа">${Object.keys(data.groups).map(g=>`<option value="${g}"${g===group?' selected':''}>${g}</option>`).join('')}</select></div></div>`;
 const expired='<div class="card" style="margin-top:12px"><div class="empty">Расписания нет, обнови файл</div></div>';
 
 // фазу считаем от часов, чтобы перерисовка раз в 15 с не сбрасывала анимацию
@@ -299,7 +293,7 @@ function todayView(now){
 function weekView(now){
   // в выходные ориентируемся на следующую неделю
   const base=now.getDay()===6?addDays(now,2):now.getDay()===0?addDays(now,1):now;
-  let h=weekHead(over(now)?'Расписание устарело, обнови файл':`${base===now?'Сейчас':'Следующая'}: ${PNAME[parityOf(base)]}`)+'<div class="grid">';
+  let h=head(over(now)?'Расписание устарело, обнови файл':`${base===now?'Сейчас':'Следующая'}: ${PNAME[parityOf(base)]}`,'Неделя')+'<div class="grid">';
   for(let wd=1;wd<=5;wd++){
     const today=!over(now)&&wd===now.getDay();
     // обе недели одним списком, по порядку пар, чётная выше нечётной
@@ -462,12 +456,6 @@ document.addEventListener('click',e=>{
   }
   render();
 });
-app.addEventListener('change',e=>{
-  if(!e.target.matches('.group-picker select'))return;
-  group=e.target.value;try{localStorage.setItem('group',group)}catch(e){}
-  buzz();render();enter(1);
-  app.querySelector('.group-picker select').focus({preventScroll:true});
-});
 // запрет зума щипком на айфоне
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 let touch=null;
@@ -496,7 +484,7 @@ function ghostFor(next,move){
   ghost.el.style.transform=`translateX(${ghost.side*innerWidth+move}px)`;
 }
 const neighbour=dx=>TABS[TABS.indexOf(tab)+(dx<0?1:-1)];
-document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.seg,.group-picker')?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),dx:0,axis:''}:null},{passive:true});
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.seg')?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),dx:0,axis:''}:null},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!touch)return;
   if(e.touches.length>1){touch=null;return settle()}
@@ -561,7 +549,7 @@ document.addEventListener('touchcancel',()=>{touch=null;settle()},{passive:true}
 })();
 const load=()=>fetch('schedule.json').then(r=>r.json()).then(j=>{data=j;render();if(!enter.done){enter.done=1;enter()}});
 load().catch(()=>app.innerHTML='<div class="empty">Не удалось загрузить расписание. Открой один раз с интернетом.</div>');
-setInterval(()=>{if(!document.activeElement.matches('.group-picker select'))render()},15000);
+setInterval(render,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){grown=false;load().catch(render)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // снег: сам начинает падать при входе; зажать «Неделя» на 3 с — выкл/вкл
