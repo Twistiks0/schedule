@@ -58,6 +58,8 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;b
 nav button{flex:1;max-width:200px;border:0;background:none;color:var(--sub);font-family:inherit;font-size:11px;font-weight:600;padding:8px 0 6px;cursor:pointer}
 nav button[aria-pressed=true]{color:var(--blue)}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(min-width:900px){.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
+.grid .row{flex-direction:column;gap:6px}.grid .time{width:auto;display:flex;gap:6px;align-items:baseline}.grid .time small{margin:0}.grid .time i::before{content:"– "}.grid .row+.row::before{left:14px}.grid h2{font-size:17px}}
 nav svg{overflow:visible;transition:transform .35s cubic-bezier(.32,.72,0,1)}nav button:active svg{transform:scale(.86);transition-duration:.08s}
 .seg button{transition:opacity .35s}.seg button:active{opacity:.45;transition-duration:.05s}
 @media(prefers-reduced-motion:reduce){nav svg,.seg button{transition:none}}nav svg *{transform-box:view-box;transform-origin:12px 12px}
@@ -136,26 +138,6 @@ nav button[data-tab=week]{-webkit-touch-callout:none;-webkit-user-select:none;us
 .head .over{line-height:16px}
 .head h1{line-height:40px;margin:0 0 10px}
 .head.stuck{background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 .5px 0 var(--line)}
-nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(min-width:960px){
-  main{max-width:720px;padding:80px 24px 40px}
-  body.week main,#ghost.week main{max-width:1480px}
-  .head{top:56px;margin:-24px -24px 0;padding:24px 24px 14px}
-  .head .seg{max-width:340px}
-  nav{top:0;bottom:auto;height:56px;align-items:center;gap:4px;padding:0 24px;border-top:0;border-bottom:1px solid var(--line)}
-  nav button{display:flex;flex:none;align-items:center;gap:8px;padding:7px 14px;font-size:14px;border-radius:10px}
-  nav button:hover{background:var(--seg)}
-  nav button[aria-pressed=true]{background:var(--seg)}
-  nav svg{width:20px;height:20px;margin:0}
-  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
-  .grid h2{font-size:17px;margin-top:12px}
-  .grid .row{flex-direction:column;gap:6px}
-  .grid .info{overflow-wrap:anywhere}
-  .grid .time{width:auto;display:flex;gap:6px;align-items:baseline;font-size:13px}
-  .grid .time small{margin:0}
-  .grid .time i::before{content:"– "}
-  .grid .row+.row::before{left:14px}
-}
 @media(prefers-reduced-motion:reduce){.head{transition:none}}
 /* разворот карточки */
 .row[data-r]{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -195,7 +177,7 @@ nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <script>
 const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-let data,grown=false,tab=matchMedia('(min-width:960px)').matches?'week':'today',group='ИТ2-23';
+let data,grown=false,tab='today',group='ИТ2-23';
 try{group=localStorage.getItem('group')||group}catch(e){}
 
 const dayNum=(y,m,d)=>Date.UTC(y,m,d)/864e5;
